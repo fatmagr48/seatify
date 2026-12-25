@@ -66,12 +66,15 @@ async def startup_event():
         print(f"WARNING:  Failed to start Messaging or Simulation services: {e}")
         print("INFO:  Application will continue running without Messaging/Simulation.")
 
+# İzinli adresler CORS_ORIGINS'ten (virgülle ayrılır). Token Authorization başlığıyla gider,
+# cookie kullanılmaz; bu yüzden allow_credentials kapalı.
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(auth.router)

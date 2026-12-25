@@ -72,6 +72,8 @@ export default function AdminDashboard() {
     init();
 
     const ws = new WebSocket('ws://localhost:8000/ws/admin');
+    // Backend ilk mesajda admin token'ını bekler (token URL'ye yazılmaz, loglara düşmesin)
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: localStorage.getItem('token') }));
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       setLiveLogs(prev => [{
