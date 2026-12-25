@@ -20,74 +20,89 @@ export default function Login() {
       navigate(res.data.is_admin ? '/admin' : '/trips');
     } catch (err) {
       console.error('Login error details:', err.response?.data || err);
-      setError(err.response?.data?.detail || 'Login failed. Please check your credentials.');
+      setError(err.response?.data?.detail || 'Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.');
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div style={{ maxWidth: '440px', margin: '4rem auto' }}>
-      <div className="glass-panel">
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img 
-            src="/logo.png" 
-            alt="Seatify Logo" 
-            style={{ height: '60px', width: 'auto', marginBottom: '1rem' }} 
-          />
-          <h2 style={{ color: 'var(--primary)', marginBottom: '0.3rem' }}>Welcome Back</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Sign in to your Seatify account</p>
-        </div>
+  const hasError = Boolean(error);
 
-        {error && (
-          <div style={{
-            color: '#be123c',
-            background: '#fff1f2',
-            border: '1px solid #fecdd3',
-            borderRadius: '8px',
-            padding: '0.7rem 1rem',
-            marginBottom: '1.2rem',
-            fontSize: '0.9rem',
-            textAlign: 'center',
-          }}>
-            {error}
+  return (
+    <div className="sf-auth">
+      <section className="sf-auth__intro" aria-labelledby="login-title">
+        <p className="sf-eyebrow">Yolcu hesabı</p>
+        <h1 id="login-title" className="sf-display">
+          Giriş<br /><em>yap.</em>
+        </h1>
+        <p className="sf-auth__lede">
+          Seferini ara, koltuğunu haritadan seç. Koltuklar başkaları aldıkça canlı olarak güncellenir.
+        </p>
+        <dl className="sf-info">
+          <div className="sf-info__row">
+            <dt>Hesabın yok mu</dt>
+            <dd><Link to="/register" className="sf-link">Hesap oluştur</Link></dd>
+          </div>
+          <div className="sf-info__row">
+            <dt>Yönetici</dt>
+            <dd><Link to="/admin-login" className="sf-link">Yönetici girişi</Link></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="sf-auth__panel" aria-label="Giriş formu">
+        {hasError && (
+          <div className="sf-alert" role="alert" id="login-error">
+            <span className="sf-alert__label">Hata</span>
+            <p>{error}</p>
           </div>
         )}
 
-        <form onSubmit={handleLogin}>
-          <input
-            className="input-field"
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            className="input-field"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button
-            type="submit"
-            className="btn btn-pill"
-            style={{ width: '100%', marginTop: '0.5rem', opacity: loading ? 0.7 : 1 }}
-            disabled={loading}
-          >
-            {loading ? 'Signing in…' : 'Sign In'}
-          </button>
-        </form>
+        <form className="sf-form" onSubmit={handleLogin} aria-busy={loading}>
+          <div className="sf-field">
+            <label htmlFor="login-email">E-posta</label>
+            <input
+              id="login-email"
+              className="sf-input"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="ad@ornek.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'login-error' : undefined}
+              required
+            />
+          </div>
+          <div className="sf-field">
+            <label htmlFor="login-password">Şifre</label>
+            <input
+              id="login-password"
+              className="sf-input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'login-error' : undefined}
+              required
+            />
+          </div>
 
-        <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Don&apos;t have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>
-            Register
-          </Link>
-        </p>
-      </div>
+          <div className="sf-auth__actions">
+            <button type="submit" className="sf-button" disabled={loading}>
+              <span>{loading ? 'Giriş yapılıyor' : 'Giriş yap'}</span>
+              {loading
+                ? <span className="sf-busy" aria-hidden="true" />
+                : <span className="sf-button__arrow" aria-hidden="true">→</span>}
+            </button>
+            <p className="sf-auth__note">
+              Giriş yaptığında seferler sayfasına yönlendirilirsin.
+            </p>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }
