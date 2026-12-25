@@ -1,62 +1,120 @@
 /* Sefer arama ve listeleme.
-   Bu sayfada vurgu rengi YALNIZCA satır üzerine gelince oktadır. */
+   Renk ölçülü: açık mavi arama bandı, aktif filtre, iskelet satırlar ve
+   satır dolgusu (#6AAEF5). Liste zemini nötr. Mavi üstünde yazı her zaman #111111. */
 
-/* ── Arama formu: tek satır, etiket üstte, değer büyük ─── */
+/* ── Arama bandı ───────────────────────────────────────── */
+.sf-search-band {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  /* sağ altta otobüse yer: yazılar ve form otobüsün üstüne gelmez */
+  padding: 1.75rem 13rem 1.75rem 1.75rem;
+  background: var(--sf-blue-soft);
+  border-radius: var(--sf-radius);
+}
+.sf-search-band__head .sf-eyebrow {
+  margin-bottom: 0.5rem;
+}
+.sf-search-band__bus {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1rem;
+  width: 160px;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Arama formu: tek satır, etiket üstte */
 .sf-search {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: end;
 }
 .sf-search__swap {
   align-self: end;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.125rem;
 }
 .sf-search__swap:hover svg,
 .sf-search__swap:focus-visible svg {
   transform: rotate(180deg);
 }
 .sf-search .sf-button {
-  min-width: 10rem;
-  min-height: 3.25rem;
+  min-width: 8.5rem;
 }
 
-/* ── Sonuç başlığı ─────────────────────────────────────── */
+/* ── Sonuç başlığı ve araçlar ──────────────────────────── */
 .sf-results-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem 2rem;
-  margin: clamp(3.5rem, 10vh, 6rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin: 2.5rem 0 1rem;
 }
 .sf-results-title {
-  font-size: var(--sf-fs-title);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-size: var(--sf-fs-h2);
+  line-height: 1.2;
 }
 .sf-results-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem 1.5rem;
-  font-size: var(--sf-fs-body);
 }
 .sf-results-meta p {
   color: var(--sf-muted);
 }
+.sf-trips__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1rem;
+}
+.sf-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+.sf-choice .sf-label {
+  margin-right: 0.5rem;
+}
+/* Seçenek: aktif = açık mavi + koyu çerçeve + onay işareti + kalın yazı */
+.sf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  background: transparent;
+  border: 1px solid var(--sf-rule);
+  border-radius: var(--sf-radius);
+  color: var(--sf-ink);
+  font-size: var(--sf-fs-label);
+  cursor: pointer;
+}
+.sf-chip:hover {
+  border-color: var(--sf-ink);
+}
+.sf-chip[aria-pressed='true'] {
+  background: var(--sf-blue-soft);
+  border-color: var(--sf-ink);
+  font-weight: 600;
+}
 
-/* ── Sefer listesi: tam genişlik satırlar ─────────────── */
+/* ── Sefer listesi: ~64px ince satırlar ───────────────── */
 .sf-trips {
-  --sf-trip-cols: 3rem minmax(0, 2.2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) 8.5rem;
+  --sf-trip-cols: 4.5rem minmax(0, 2fr) minmax(0, 1.3fr) 6rem 8rem;
   list-style: none;
   border-top: 1px solid var(--sf-ink);
 }
 .sf-trips__head {
   display: grid;
   grid-template-columns: var(--sf-trip-cols);
-  gap: 1.5rem;
-  padding: 0.75rem;
+  gap: 1.25rem;
+  padding: 0.6rem 1rem;
   border-bottom: 1px solid var(--sf-rule);
 }
 .sf-trips__head .is-end,
@@ -67,105 +125,149 @@
   border-bottom: 1px solid var(--sf-rule);
 }
 .sf-trip__link {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: var(--sf-trip-cols);
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: center;
-  padding: 1.5rem 0.75rem;
+  height: 64px;
+  padding: 0 1rem;
+  overflow: hidden;
   color: var(--sf-ink);
   text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-.sf-trip__link:hover,
-.sf-trip__link:focus-visible {
-  background: var(--sf-surface);
 }
 .sf-trip__link:focus-visible {
   outline-offset: -2px;
 }
-.sf-trip__no {
-  font-size: var(--sf-fs-label);
-  letter-spacing: 0.08em;
-  color: var(--sf-muted);
+.sf-trip__time {
+  font-size: var(--sf-fs-h2);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .sf-trip__route {
-  font-size: var(--sf-fs-h2);
   font-weight: 500;
-  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sf-trip__route-arrow {
-  margin: 0 0.3em;
-}
-.sf-trip__when {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.6rem;
-  font-variant-numeric: tabular-nums;
-}
-.sf-trip__time {
-  font-size: var(--sf-fs-body);
+  margin: 0 0.4em;
 }
 .sf-trip__day {
   color: var(--sf-muted);
+  white-space: nowrap;
 }
 .sf-trip__price {
-  color: var(--sf-ink);
-  font-size: var(--sf-fs-body);
   font-variant-numeric: tabular-nums;
 }
 .sf-trip__cta {
   display: flex;
   justify-content: flex-end;
   align-items: baseline;
-  gap: 0.6rem;
-  font-size: var(--sf-fs-body);
+  gap: 0.5rem;
   white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s ease;
 }
 .sf-trip__go {
   display: inline-block;
-  transition: transform 0.3s var(--sf-ease), color 0.2s ease;
-}
-.sf-trip__link:hover .sf-trip__go,
-.sf-trip__link:focus-visible .sf-trip__go {
-  transform: translateX(6px);
-  color: var(--sf-accent);
-}
-/* İkincil gri, yüzey renginde sınıra yakın: üzerine gelince koyulaşsın */
-.sf-trip__link:hover :is(.sf-trip__no, .sf-trip__day),
-.sf-trip__link:focus-visible :is(.sf-trip__no, .sf-trip__day) {
-  color: var(--sf-ink);
+  transition: transform 0.25s var(--sf-ease);
 }
 
-/* ── Yükleniyor: yer tutucu satırlar ──────────────────── */
+/* Kare dolgu katmanı (components/squareFill.js): yazının arkasında */
+.sf-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 16px);
+  grid-auto-rows: 16px;
+  pointer-events: none;
+}
+.sf-fill i {
+  background: var(--sf-blue);
+  /* komşu kareler arasında saç teli boşluk kalmasın */
+  margin: 0 -0.5px -0.5px 0;
+  transform: scale(0);
+  transition: transform 80ms linear;
+}
+.sf-trip__link[data-fill='on'] .sf-fill i {
+  transform: scale(1);
+}
+/* Dolu satır: ikincil yazı da #111111 (mavi üstünde gri yetersiz), "Select seat" belirgin */
+.sf-trip__link[data-fill='on'] .sf-trip__day {
+  color: var(--sf-ink);
+}
+.sf-trip__link[data-fill='on'] .sf-trip__cta {
+  font-weight: 600;
+  text-decoration-color: currentColor;
+}
+.sf-trip__link[data-fill='on'] .sf-trip__go {
+  transform: translateX(4px);
+}
+
+/* ── Yükleniyor: açık mavi iskelet satırlar ───────────── */
 .sf-trip--skeleton {
   display: grid;
   grid-template-columns: var(--sf-trip-cols);
-  gap: 1.5rem;
+  gap: 1.25rem;
   align-items: center;
-  padding: 2rem 0.75rem;
+  height: 64px;
+  padding: 0 1rem;
 }
 .sf-trip--skeleton span {
   display: block;
   height: 0.75rem;
-  background: var(--sf-surface);
+  background: var(--sf-blue-soft);
   animation: sf-pulse 1.4s ease-in-out infinite alternate;
 }
 .sf-trip--skeleton span:nth-child(2) {
-  height: 1.75rem;
+  height: 1rem;
   width: 70%;
 }
 @keyframes sf-pulse {
   from { opacity: 1; }
-  to { opacity: 0.45; }
+  to { opacity: 0.5; }
 }
 
-/* ── Mobil: form alt alta, her sefer 2-3 satır ─────────── */
+/* ── Boş durum: küçük otobüs + cümle + buton ──────────── */
+.sf-empty--bus {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.sf-empty__bus {
+  flex: none;
+  width: 120px;
+  height: auto;
+}
+
+/* ── Tablet ────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .sf-search-band {
+    padding-right: 1.75rem;
+    padding-bottom: 7rem;
+  }
+  .sf-search-band__bus {
+    width: 120px;
+  }
+}
+
+/* ── Mobil: form alt alta, satır iki satırlık ─────────── */
 @media (max-width: 760px) {
+  .sf-search-band {
+    padding: 1.25rem 1.25rem 7.5rem;
+  }
+  .sf-search-band__bus {
+    right: 1rem;
+    bottom: 0.75rem;
+    width: 112px;
+  }
   .sf-search {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.25rem 0.75rem;
+    gap: 1rem 0.75rem;
   }
   .sf-search > :nth-child(3),
   .sf-search > :nth-child(4),
@@ -174,46 +276,51 @@
   }
   .sf-search .sf-button {
     width: 100%;
-    margin-top: 0.5rem;
   }
   .sf-trips__head {
     display: none;
   }
   .sf-trip__link {
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
     grid-template-areas:
-      'no route route'
-      '.  when  price'
-      '.  cta   cta';
-    gap: 0.5rem 0.75rem;
-    padding: 1.25rem 0.5rem;
+      'time route price'
+      'time day   cta';
+    gap: 0.125rem 0.75rem;
+    height: 72px;
+    padding: 0 0.75rem;
   }
-  .sf-trip__no { grid-area: no; }
+  .sf-trip__time { grid-area: time; }
   .sf-trip__route { grid-area: route; }
-  .sf-trip__when { grid-area: when; }
+  .sf-trip__day { grid-area: day; }
   .sf-trip__price { grid-area: price; }
-  .sf-trip__cta {
-    grid-area: cta;
-    justify-content: flex-start;
-    margin-top: 0.25rem;
-  }
+  .sf-trip__cta { grid-area: cta; }
   .sf-trip--skeleton {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    padding: 1.5rem 0.5rem;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    height: 72px;
   }
-  .sf-trip--skeleton span:nth-child(1),
-  .sf-trip--skeleton span:nth-child(5) {
+  .sf-trip--skeleton span:nth-child(n + 3) {
     display: none;
   }
-  .sf-trip--skeleton span:nth-child(3),
-  .sf-trip--skeleton span:nth-child(4) {
-    width: 40%;
+  .sf-empty--bus {
+    align-items: flex-start;
+  }
+  .sf-empty__bus {
+    width: 88px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sf-trip--skeleton span {
     animation: none;
+  }
+  /* Kare yok: yalnızca sade renk geçişi */
+  .sf-fill {
+    display: none;
+  }
+  .sf-trip__link {
+    transition: background-color 0.2s linear !important;
+  }
+  .sf-trip__link[data-fill='on'] {
+    background: var(--sf-blue);
   }
 }
