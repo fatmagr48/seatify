@@ -1,0 +1,120 @@
+/* Yönetim paneli: sekmeler, kayıt tablosu, canlı akış */
+.sf-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.sf-admin__aside {
+  border-left: 1px solid var(--sf-rule);
+  padding-left: clamp(1.5rem, 3vw, 2.5rem);
+  max-height: calc(100vh - var(--sf-header-h) - 3rem);
+  overflow-y: auto;
+}
+.sf-admin__aside .sf-h2 {
+  font-size: 1.75rem;
+}
+.sf-admin__booking {
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+.sf-admin__count {
+  margin-bottom: 1rem;
+}
+
+/* Sekmeler */
+.sf-tabs {
+  display: flex;
+  gap: 2rem;
+  border-bottom: 1px solid var(--sf-rule);
+  margin-bottom: 2rem;
+}
+.sf-tab {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--sf-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.sf-tab[aria-selected='true'] {
+  color: var(--sf-ink);
+  border-bottom-color: var(--sf-ink);
+}
+.sf-tab:hover {
+  color: var(--sf-ink);
+}
+
+/* Tablo */
+.sf-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--sf-ink);
+}
+.sf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.sf-table th {
+  text-align: left;
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  padding: 0.9rem 1.25rem 0.9rem 0;
+  border-bottom: 1px solid var(--sf-rule);
+  white-space: nowrap;
+}
+.sf-table td {
+  padding: 0.95rem 1.25rem 0.95rem 0;
+  border-bottom: 1px solid var(--sf-rule);
+  vertical-align: top;
+}
+
+/* Canlı akış */
+.sf-log {
+  list-style: none;
+  border-top: 1px solid var(--sf-rule);
+}
+.sf-log li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--sf-rule);
+  font-size: 0.875rem;
+}
+.sf-log time,
+.sf-log small {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  /* minmax(0, ...): geniş tablo sütunu büyütüp sayfayı taşırmasın */
+  .sf-admin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sf-admin__aside {
+    border-left: 0;
+    padding-left: 0;
+    max-height: none;
+  }
+  .sf-tabs {
+    gap: 1.25rem;
+  }
+}
+
+/* Yönetim: aralıklar */
+.sf-admin__error,
+.sf-admin__trip {
+  margin-bottom: 1.5rem;
+}
+.sf-admin__selected {
+  margin-top: 2rem;
+}
+.sf-admin__submit {
+  margin-top: 1.5rem;
+}

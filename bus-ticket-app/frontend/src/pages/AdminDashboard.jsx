@@ -2,7 +2,10 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import SeatGrid, { SeatLegend } from '../components/SeatGrid';
-import { cityLabel, toMessage } from '../utils/messages';
+import { useToast } from '../context/ToastContext';
+import { Alert, Button, Input, Select } from '../components/ui';
+import { cityLabel, formatDay, formatTime, GENDER_LABEL, plural, toMessage } from '../utils/messages';
+import '../styles/pages/admin.css';
 
 const maskPhone = (phone) => {
   if (!phone || phone.length < 7) return phone;
@@ -14,7 +17,6 @@ const maskIdentity = (id) => {
   return `${id.slice(0, 3)}*****${id.slice(-2)}`;
 };
 
-const GENDER_LABEL = { female: 'Kadın', male: 'Erkek' };
 
 export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -32,6 +34,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [liveLogs, setLiveLogs] = useState([]);
+  const { addToast } = useToast();
 
   const [passengerInfo, setPassengerInfo] = useState({
     first_name: '',
@@ -47,7 +50,7 @@ export default function AdminDashboard() {
       const res = await api.get('/admin/bookings');
       setBookings(res.data);
     } catch {
-      setError('Rezervasyon kayıtları alınamadı.');
+      setError('Failed to load bookings');
     }
   };
 
@@ -56,7 +59,7 @@ export default function AdminDashboard() {
       const res = await api.get('/trips');
       setTrips(res.data);
     } catch {
-      setError('Sefer listesi alınamadı.');
+      setError('Failed to load trips');
     }
   };
 
@@ -74,7 +77,7 @@ export default function AdminDashboard() {
       setLiveLogs(prev => [{
         id: Date.now(),
         ...data,
-        receivedAt: new Date().toLocaleTimeString('tr-TR')
+        receivedAt: new Date().toLocaleTimeString('en-GB')
       }, ...prev].slice(0, 50));
     };
     return () => ws.close();
@@ -88,7 +91,7 @@ export default function AdminDashboard() {
           setSeats(res.data);
           setSelectedSeat(null);
         } catch {
-          setError('Koltuk bilgisi alınamadı.');
+          setError('Failed to load seats');
         }
       };
       fetchSeats();
@@ -97,12 +100,12 @@ export default function AdminDashboard() {
 
   const handleAdminBook = async (e) => {
     e.preventDefault();
-    if (!selectedSeat) return alert('Lütfen bir koltuk seç.');
+    if (!selectedSeat) return addToast('Please select a seat', 'error');
 
     // Phone validation: 10-11 digits
     const phoneRegex = /^\d{10,11}$/;
     if (!phoneRegex.test(passengerInfo.phone)) {
-      return alert('Telefon numarası 10 veya 11 haneli olmalı.');
+      return addToast('Phone number must be between 10 and 11 digits', 'error');
     }
 
     try {
@@ -117,26 +120,32 @@ export default function AdminDashboard() {
       setSelectedSeat(null);
       setPassengerInfo({ first_name: '', last_name: '', gender: 'female', age: '', phone: '', identity_number: '' });
       fetchBookings();
+      addToast(`Seat ${selectedSeat} booked`, 'success');
     } catch (err) {
-      alert(toMessage(err.response?.data?.detail, 'Rezervasyon yapılamadı.'));
+      addToast(toMessage(err.response?.data?.detail, 'Booking failed'), 'error');
     }
   };
 
   const tabs = [
-    { id: 'records', label: 'Kayıtlar' },
-    { id: 'booking', label: 'Elle rezervasyon' },
+    { id: 'records', label: 'Records' },
+    { id: 'booking', label: 'Manual booking' },
   ];
+
+  const field = (key) => ({
+    value: passengerInfo[key],
+    onChange: (e) => setPassengerInfo({ ...passengerInfo, [key]: e.target.value }),
+  });
 
   return (
     <div className="sf-page">
       <header className="sf-page__head">
-        <p className="sf-eyebrow">Yönetim</p>
-        <h1 className="sf-title">Kontrol<br /><em>merkezi.</em></h1>
+        <p className="sf-eyebrow">Admin</p>
+        <h1 className="sf-title">Control<br /><em>center.</em></h1>
       </header>
 
       <div className="sf-admin">
-        <section aria-label="Yönetim araçları">
-          <div className="sf-tabs" role="tablist" aria-label="Yönetim bölümleri">
+        <section aria-label="Admin tools">
+          <div className="sf-tabs" role="tablist" aria-label="Admin sections">
             {tabs.map(t => (
               <button
                 key={t.id}
@@ -162,38 +171,33 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          {error && (
-            <div className="sf-alert" role="alert" style={{ marginBottom: '1.5rem' }}>
-              <span className="sf-alert__label">Hata</span>
-              <p>{error}</p>
-            </div>
-          )}
+          {error && <Alert className="sf-admin__error">{error}</Alert>}
 
           {activeTab === 'records' ? (
             <div id="panel-records" role="tabpanel" aria-labelledby="tab-records">
               {loading ? (
                 <div className="sf-loading" role="status">
                   <span className="sf-busy" aria-hidden="true" />
-                  <span>Kayıtlar yükleniyor</span>
+                  <span>Loading records</span>
                 </div>
               ) : bookings.length === 0 ? (
                 <div className="sf-empty">
-                  <h2 className="sf-empty__title">Henüz rezervasyon yok.</h2>
-                  <p>Yolcular bilet aldıkça burada listelenecek.</p>
+                  <h2 className="sf-empty__title">No bookings yet.</h2>
+                  <p>Bookings will appear here as passengers buy tickets.</p>
                 </div>
               ) : (
                 <>
-                  <p className="sf-label" style={{ marginBottom: '1rem' }}>{bookings.length} kayıt</p>
-                  <div className="sf-table-wrap" tabIndex={0} role="region" aria-label="Rezervasyon tablosu">
+                  <p className="sf-label sf-admin__count">{plural(bookings.length, 'booking')}</p>
+                  <div className="sf-table-wrap" tabIndex={0} role="region" aria-label="Bookings table">
                     <table className="sf-table">
                       <thead>
                         <tr>
-                          <th scope="col">Yolcu</th>
-                          <th scope="col">Güzergâh</th>
-                          <th scope="col">Kalkış</th>
-                          <th scope="col">Koltuk</th>
-                          <th scope="col">Telefon</th>
-                          <th scope="col">TC kimlik</th>
+                          <th scope="col">Passenger</th>
+                          <th scope="col">Route</th>
+                          <th scope="col">Departure</th>
+                          <th scope="col">Seat</th>
+                          <th scope="col">Phone</th>
+                          <th scope="col">Turkish ID</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -214,22 +218,23 @@ export default function AdminDashboard() {
               )}
             </div>
           ) : (
-            <div id="panel-booking" role="tabpanel" aria-labelledby="tab-booking" className="sf-split" style={{ gap: 'clamp(2rem, 4vw, 3.5rem)' }}>
+            <div id="panel-booking" role="tabpanel" aria-labelledby="tab-booking" className="sf-split sf-admin__booking">
               <div>
-                <h2 className="sf-h2">Koltuk</h2>
-                <div className="sf-stack" style={{ marginBottom: '1.5rem' }}>
-                  <label className="sf-label" htmlFor="admin-trip">Sefer</label>
-                  <span className="sf-select">
-                    <select id="admin-trip" className="sf-input" value={selectedTripId} onChange={(e) => setSelectedTripId(e.target.value)}>
-                      <option value="">Sefer seç</option>
-                      {trips.map(t => (
-                        <option key={t.id} value={t.id}>
-                          #{t.id} {cityLabel(t.origin)} → {cityLabel(t.destination)}, {new Date(t.date).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </div>
+                <h2 className="sf-h2">Seat</h2>
+                <Select
+                  id="admin-trip"
+                  label="Trip"
+                  className="sf-admin__trip"
+                  value={selectedTripId}
+                  onChange={(e) => setSelectedTripId(e.target.value)}
+                >
+                  <option value="">Select a trip</option>
+                  {trips.map(t => (
+                    <option key={t.id} value={t.id}>
+                      #{t.id} {cityLabel(t.origin)} → {cityLabel(t.destination)}, {formatDay(t.date)} {formatTime(t.date)}
+                    </option>
+                  ))}
+                </Select>
                 {selectedTripId ? (
                   <>
                     <SeatLegend showRestricted={false} />
@@ -237,40 +242,39 @@ export default function AdminDashboard() {
                       seats={seats}
                       selectedSeat={selectedSeat}
                       onSelect={(s) => setSelectedSeat(s.seat_number)}
-                      label="Elle rezervasyon için koltuk haritası"
+                      label="Seat map for manual booking"
                     />
                   </>
                 ) : (
-                  <p className="sf-auth__note">Koltuk haritasını görmek için bir sefer seç.</p>
+                  <p className="sf-note">Choose a trip to see its seat map.</p>
                 )}
               </div>
 
               <div>
-                <h2 className="sf-h2">Yolcu</h2>
+                <h2 className="sf-h2">Passenger</h2>
                 <form onSubmit={handleAdminBook}>
                   <div className="sf-form-grid">
-                    <div className="sf-stack"><label className="sf-label" htmlFor="a-first">Ad</label><input id="a-first" type="text" required className="sf-input" value={passengerInfo.first_name} onChange={e => setPassengerInfo({...passengerInfo, first_name: e.target.value})} /></div>
-                    <div className="sf-stack"><label className="sf-label" htmlFor="a-last">Soyad</label><input id="a-last" type="text" required className="sf-input" value={passengerInfo.last_name} onChange={e => setPassengerInfo({...passengerInfo, last_name: e.target.value})} /></div>
-                    <div className="sf-stack">
-                      <label className="sf-label" htmlFor="a-gender">Cinsiyet</label>
-                      <span className="sf-select">
-                        <select id="a-gender" className="sf-input" value={passengerInfo.gender} onChange={e => setPassengerInfo({...passengerInfo, gender: e.target.value})}>
-                          <option value="female">{GENDER_LABEL.female}</option>
-                          <option value="male">{GENDER_LABEL.male}</option>
-                        </select>
-                      </span>
-                    </div>
-                    <div className="sf-stack"><label className="sf-label" htmlFor="a-age">Yaş</label><input id="a-age" type="number" required className="sf-input" value={passengerInfo.age} onChange={e => setPassengerInfo({...passengerInfo, age: e.target.value})} /></div>
-                    <div className="sf-stack is-full"><label className="sf-label" htmlFor="a-phone">Telefon</label><input id="a-phone" type="text" inputMode="numeric" required placeholder="5XXXXXXXXX" className="sf-input" value={passengerInfo.phone} onChange={e => setPassengerInfo({...passengerInfo, phone: e.target.value.replace(/\D/g, '')})} maxLength={11} /></div>
-                    <div className="sf-stack is-full"><label className="sf-label" htmlFor="a-tc">TC kimlik no</label><input id="a-tc" type="text" required className="sf-input" value={passengerInfo.identity_number} onChange={e => setPassengerInfo({...passengerInfo, identity_number: e.target.value})} /></div>
+                    <Input id="a-first" label="First name" type="text" required {...field('first_name')} />
+                    <Input id="a-last" label="Last name" type="text" required {...field('last_name')} />
+                    <Select id="a-gender" label="Gender" {...field('gender')}>
+                      <option value="female">{GENDER_LABEL.female}</option>
+                      <option value="male">{GENDER_LABEL.male}</option>
+                    </Select>
+                    <Input id="a-age" label="Age" type="number" required {...field('age')} />
+                    <Input
+                      id="a-phone" className="is-full" label="Phone number" type="text" inputMode="numeric" required
+                      placeholder="5XXXXXXXXX" maxLength={11}
+                      value={passengerInfo.phone}
+                      onChange={e => setPassengerInfo({...passengerInfo, phone: e.target.value.replace(/\D/g, '')})}
+                    />
+                    <Input id="a-tc" className="is-full" label="Turkish ID (TC No)" type="text" required {...field('identity_number')} />
                   </div>
-                  <dl className="sf-info" style={{ marginTop: '2rem' }}>
-                    <div className="sf-info__row"><dt>Seçili koltuk</dt><dd aria-live="polite">{selectedSeat || '—'}</dd></div>
+                  <dl className="sf-info sf-admin__selected">
+                    <div className="sf-info__row"><dt>Selected seat</dt><dd aria-live="polite">{selectedSeat || '—'}</dd></div>
                   </dl>
-                  <button type="submit" className="sf-button" style={{ width: '100%', marginTop: '1.5rem' }} disabled={!selectedSeat}>
-                    <span>Rezervasyonu kaydet</span>
-                    <span className="sf-button__arrow" aria-hidden="true">→</span>
-                  </button>
+                  <Button type="submit" block className="sf-admin__submit" disabled={!selectedSeat}>
+                    Reserve now
+                  </Button>
                 </form>
               </div>
             </div>
@@ -278,12 +282,12 @@ export default function AdminDashboard() {
         </section>
 
         <aside className="sf-admin__aside" aria-labelledby="live-title">
-          <h2 id="live-title" className="sf-h2" style={{ fontSize: '1.75rem' }}>Canlı akış</h2>
-          <p className="sf-auth__note" style={{ marginBottom: '1.25rem' }}>Redis üzerinden gelen rezervasyon olayları</p>
+          <h2 id="live-title" className="sf-h2">Live feed</h2>
+          <p className="sf-note sf-admin__count">Booking events from Redis</p>
           {liveLogs.length === 0 ? (
             <p className="sf-loading" style={{ padding: '1rem 0' }}>
               <span className="sf-busy" aria-hidden="true" />
-              <span>Olaylar dinleniyor</span>
+              <span>Listening for events</span>
             </p>
           ) : (
             <ol className="sf-log" aria-live="polite">
@@ -291,7 +295,7 @@ export default function AdminDashboard() {
                 <li key={log.id}>
                   <time>{log.receivedAt}</time>
                   <span>{log.message}</span>
-                  <small>Sefer: {log.trip} · Koltuk: {log.seat}</small>
+                  <small>Trip: {log.trip} · Seat: {log.seat}</small>
                 </li>
               ))}
             </ol>
