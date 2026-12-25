@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { CheckIcon } from './ui/Icon';
+import { CheckIcon, CloseIcon } from './ui/Icon';
 
 // 2+1 düzen: A ve B yan yana, C tekli (koridorun öbür tarafı)
 const COLUMNS = ['A', 'B', 'C'];
@@ -10,10 +10,12 @@ const parseSeat = (seatNumber) => ({
 
 function describe(seat, isSelected, isRestricted) {
   if (isSelected) return { cls: 'is-selected', mark: <CheckIcon width={11} height={11} />, text: 'selected' };
+  // Dolu: gri + çarpı; F / M harfi yan koltuk (cinsiyet) kuralı için gerekli
   if (seat.is_reserved) {
+    const taken = (letter) => <><CloseIcon width={9} height={9} strokeWidth={2} />{letter}</>;
     return seat.gender === 'female'
-      ? { cls: 'is-taken is-taken-female', mark: 'F', text: 'taken, female passenger' }
-      : { cls: 'is-taken is-taken-male', mark: 'M', text: 'taken, male passenger' };
+      ? { cls: 'is-taken is-taken-female', mark: taken('F'), text: 'taken, female passenger' }
+      : { cls: 'is-taken is-taken-male', mark: taken('M'), text: 'taken, male passenger' };
   }
   if (isRestricted) return { cls: 'is-restricted', mark: null, text: 'unavailable, the passenger next to it is of a different gender' };
   return { cls: '', mark: null, text: 'free' };
@@ -82,14 +84,12 @@ export default function SeatGrid({ seats, selectedSeat, isRestricted = () => fal
   };
 
   return (
+    <div className="sf-coach">
+    <CoachFront />
     <div className="sf-cabin" role="group" aria-label={label} aria-describedby="sf-cabin-help">
       <p id="sf-cabin-help" className="sf-visually-hidden">
         Use the arrow keys to move between seats. Press Enter or Space to select.
       </p>
-      <div className="sf-cabin__front" aria-hidden="true">
-        <span>Front</span>
-        <span>Door</span>
-      </div>
 
       {rows.map((row, i) => (
         COLUMNS.map((letter, colIndex) => {
@@ -133,6 +133,22 @@ export default function SeatGrid({ seats, selectedSeat, isRestricted = () => fal
         })
       ))}
     </div>
+    </div>
+  );
+}
+
+/** Otobüsün önü (yukarıdan): ön cam çizgisi, direksiyon (solda) ve kapı (sağda). Süs. */
+function CoachFront() {
+  return (
+    <div className="sf-coach__front" aria-hidden="true">
+      <svg className="sf-coach__wheel" viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="16" cy="16" r="12" />
+        <circle cx="16" cy="16" r="3" />
+        <path d="M4.5 13.5h8.5M19 13.5h8.5M16 19v9" />
+      </svg>
+      <span className="sf-label">Front</span>
+      <span className="sf-coach__door"><span className="sf-label">Door</span></span>
+    </div>
   );
 }
 
@@ -141,9 +157,9 @@ export function SeatLegend({ showRestricted = true }) {
   return (
     <ul className="sf-legend" aria-label="Seat states">
       <li><span className="sf-seat" aria-hidden="true"><span>1A</span></span>Free</li>
-      <li><span className="sf-seat is-selected" aria-hidden="true"><CheckIcon width={11} height={11} /></span>Selected</li>
-      <li><span className="sf-seat is-taken is-taken-female" aria-hidden="true"><span>F</span></span>Taken, female</li>
-      <li><span className="sf-seat is-taken is-taken-male" aria-hidden="true"><span>M</span></span>Taken, male</li>
+      <li><span className="sf-seat is-selected is-static" aria-hidden="true"><CheckIcon width={11} height={11} /></span>Selected</li>
+      <li><span className="sf-seat is-taken is-taken-female" aria-hidden="true"><span className="sf-seat__mark"><CloseIcon width={8} height={8} strokeWidth={2} />F</span></span>Taken, female</li>
+      <li><span className="sf-seat is-taken is-taken-male" aria-hidden="true"><span className="sf-seat__mark"><CloseIcon width={8} height={8} strokeWidth={2} />M</span></span>Taken, male</li>
       {showRestricted && (
         <li><span className="sf-seat is-restricted" aria-hidden="true"><span>1B</span></span>Unavailable (gender rule)</li>
       )}

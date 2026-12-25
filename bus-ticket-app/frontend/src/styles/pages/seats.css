@@ -12,3 +12,30 @@
 .sf-seats__next {
   margin-top: 1.75rem;
 }
+
+/* Özet: krem bilgi alanı (yazı #111111, ikincil #666666 -> 5.07:1) */
+.sf-seats__summary {
+  padding: 1.5rem;
+  background: var(--sf-cream);
+  border-radius: var(--sf-radius);
+}
+.sf-seats__summary .sf-info,
+.sf-seats__summary .sf-info__row {
+  border-color: var(--sf-rule);
+}
+
+/* Küçük durum etiketi: pastel zemin + koyu yazı + ince koyu çerçeve (yalnızca renk değil, yazı da) */
+.sf-tag {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--sf-ink);
+  border-radius: var(--sf-radius);
+  color: var(--sf-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 0.1em;
+}
+.sf-tag--pink { background: var(--sf-pink); }
+.sf-tag--mint { background: var(--sf-mint-soft); }

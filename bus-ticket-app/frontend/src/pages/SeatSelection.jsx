@@ -8,6 +8,7 @@ import { formatPrice, GENDER_LABEL } from '../utils/messages';
 import '../styles/pages/seats.css';
 
 const TICKET_PRICE = 500;
+const FEW_SEATS = 5; // bu sayı ve altı: "Few seats left" etiketi
 
 export default function SeatSelection() {
   const { tripId } = useParams();
@@ -218,7 +219,7 @@ export default function SeatSelection() {
           )}
         </section>
 
-        <aside className="sf-sticky" aria-labelledby="summary-title">
+        <aside className="sf-sticky sf-seats__summary" aria-labelledby="summary-title">
           <h2 id="summary-title" className="sf-h2">Ticket summary</h2>
           <dl className="sf-info">
             <div className="sf-info__row"><dt>Trip</dt><dd>#{tripId}</dd></div>
@@ -227,7 +228,13 @@ export default function SeatSelection() {
               <dt>Seat</dt>
               <dd aria-live="polite">{selectedSeat || '—'}</dd>
             </div>
-            <div className="sf-info__row"><dt>Free seats</dt><dd className="sf-num">{freeCount} / {seats.length}</dd></div>
+            <div className="sf-info__row">
+              <dt>Free seats</dt>
+              <dd className="sf-num">
+                {freeCount > 0 && freeCount <= FEW_SEATS && <span className="sf-tag sf-tag--pink">Few seats left</span>}
+                {freeCount} / {seats.length}
+              </dd>
+            </div>
             <div className="sf-info__row"><dt>Price</dt><dd className="sf-num">{formatPrice(TICKET_PRICE)}</dd></div>
             {inspected?.is_reserved && (
               <div className="sf-info__row">
