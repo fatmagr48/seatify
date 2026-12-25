@@ -49,8 +49,12 @@ simülasyon da 10–20 saniyede bir rastgele koltuk satar.
 ```bash
 git clone https://github.com/fatmagr48/seatify.git
 cd seatify
+cp .env.example .env      # sonra .env içindeki SECRET_KEY, ADMIN_EMAIL ve ADMIN_PASSWORD'ü doldurun
 docker compose up --build -d
 ```
+
+`SECRET_KEY` boşsa ya da 32 karakterden kısaysa backend başlamaz. Rastgele bir anahtar üretmek için:
+`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
 
 ### Build sırasında "Could not resolve" hatası alırsanız
 
@@ -68,7 +72,8 @@ Veritabanının bulunduğu isimli `pgdata` volume'ü bundan etkilenmez.
 
 ## Örnek veri
 
-Backend açılışta admin kullanıcısını ve 8 seferi kendisi oluşturur. Örnek rezervasyonlarla birlikte
+Backend açılışta 8 seferi, `.env`'de `ADMIN_EMAIL` ve `ADMIN_PASSWORD` varsa admin kullanıcısını da kendisi
+oluşturur (bu e-postayla hesap zaten varsa şifresine dokunmaz). Örnek rezervasyonlarla birlikte
 dolu bir başlangıç isterseniz **boş bir veritabanında bir kez** çalıştırın:
 
 ```bash
@@ -79,20 +84,21 @@ docker compose run --rm backend python seed.py
 
 ## Ortam değişkenleri (.env)
 
-Proje şu an bir `.env` dosyası **okumuyor**. Değerler `docker-compose.yml` içinde yazılı ve yerel
-geliştirme için başka bir ayar gerekmez:
+Gizli değerler kök klasördeki `.env` dosyasından okunur (`docker compose` bu dosyayı kendisi yükler).
+Örnek ve açıklamalar `.env.example` içinde.
 
-| Değişken | Kullanan | Değer (compose) |
+| Değişken | Kullanan | Nereden |
 |---|---|---|
-| `DATABASE_URL` | backend | `postgresql+asyncpg://postgres:postgres@db:5432/busticket` |
-| `REDIS_URL` | backend | `redis://redis:6379` |
-| `VITE_API_URL` | frontend | `http://localhost:8000` |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | db | `postgres` / `postgres` / `busticket` |
+| `SECRET_KEY` | backend | `.env` (zorunlu, en az 32 karakter): JWT imza anahtarı |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | backend | `.env` (isteğe bağlı): ilk admin hesabı |
+| `CORS_ORIGINS` | backend | `.env`, varsayılan `http://localhost:5173` (virgülle birden fazla) |
+| `DATABASE_URL` | backend | compose: `postgresql+asyncpg://postgres:postgres@db:5432/busticket` |
+| `REDIS_URL` | backend | compose: `redis://redis:6379` |
+| `VITE_API_URL` | frontend | compose: `http://localhost:8000` |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | db | compose: `postgres` / `postgres` / `busticket` |
 
-> ⚠️ **Yalnızca yerel geliştirme içindir.** JWT imza anahtarı (`SECRET_KEY`,
-> `backend/app/services/auth_service.py`), varsayılan admin hesabı ve veritabanı şifresi kodda sabit
-> yazılı. Bu değerlerin `.env` dosyasına taşınması ve portların yalnızca `127.0.0.1`'e açılması
-> planlanan güvenlik çalışmasının parçası. O zamana kadar uygulamayı paylaşılan bir ağda açık bırakmayın.
+> ⚠️ Veritabanı şifresi compose dosyasında yazılı ve portlar bütün ağ arayüzlerine açık: bu kurulum
+> **yalnızca yerel geliştirme içindir**. Uygulamayı paylaşılan bir ağda açık bırakmayın.
 
 `.env`, `*.env` ve `*.bak` dosyaları `.gitignore` içinde; commit'e girmez.
 
@@ -110,7 +116,7 @@ geliştirme için başka bir ayar gerekmez:
 Adresler:
 
 - Uygulama: http://localhost:5173
-- Yönetici girişi: http://localhost:5173/admin-login (varsayılan: `admin@admin.com` / `admin`)
+- Yönetici girişi: http://localhost:5173/admin-login (`.env`'deki `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
 - API belgesi: http://localhost:8000/docs
 
 Backend `--reload` ile, frontend Vite ile çalışır; kod değişiklikleri yeniden kurulum gerekmeden yansır.
@@ -118,7 +124,25 @@ Yalnızca `requirements.txt` veya `package.json` değişirse image'ları yeniden
 
 ## Testler ve kontroller
 
-Henüz otomatik test paketi (pytest / Vitest) yok; eklenmesi planlanıyor. Şu an çalıştırılabilen kontroller:
+### Backend testleri (pytest)
+
+Testler **ayrı bir veritabanında** çalışır ve adı `_test` ile bitmeyen bir veritabanına bağlanmayı reddeder.
+Redis yayınları sahteyle değiştirilir; çalışan uygulamaya mesaj gitmez. Test veritabanını bir kez oluşturun,
+sonra testleri geçici bir container'da çalıştırın (pytest projeye ya da bilgisayarınıza kurulmaz):
+
+```bash
+docker compose exec db createdb -U postgres busticket_test
+
+docker run --rm --network host -v "$PWD/bus-ticket-app/backend":/app -w /app \
+  -e TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/busticket_test \
+  bus-ticket-app-backend sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
+```
+
+Kapsam: kayıt, giriş, yanlış şifre, süresi dolmuş ve bozulmuş token, giriş deneme sınırı, yolcunun admin
+uç noktalarına ve başkasının bilet bilgisine erişememesi, bilet alma, dolu koltuk, geçersiz TC ve aynı koltuğa
+aynı anda iki istek.
+
+### Diğer kontroller
 
 ```bash
 # Frontend lint
@@ -139,12 +163,11 @@ Bilinen durum: ESLint 2 hata ve 1 uyarı veriyor (`react-hooks/set-state-in-effe
 ## Bilinen sorunlar
 
 - Yanlış şifreyle girişte hata mesajı görünmüyor: `services/api.js`, her 401 cevabında sayfayı `/login`'e yeniden yüklüyor.
-- Yönetim panelindeki canlı log, gerçek kullanıcı rezervasyonlarını göstermiyor: `messaging_utils.py` içindeki arka plan görevi bir değişkende saklanmadığı için Python tarafından siliniyor.
 - Arayüz İngilizcedir (`lang="en"`). Şehirler ekranda "İstanbul" ve "İzmir" yazılır; veritabanında ve aramada "Istanbul" ve "Izmir" olarak kalır.
 - Kullanıcının kendi biletlerini listeleyen bir sayfa yok: backend'de bunun için bir uç nokta bulunmuyor.
-- Yönetim paneli WebSocket'i (`/ws/admin`) kimlik doğrulaması istemiyor.
+- Giriş deneme sınırı backend sürecinin hafızasında tutulur: tek süreç için yeterli, birden fazla sunucuda Redis'e taşınmalı.
 
 ## Lisanslar
 
-Fontlar (Instrument Serif, Hanken Grotesk) SIL Open Font License 1.1 ile dağıtılır; lisans metinleri
+TikTok Sans fontu SIL Open Font License 1.1 ile dağıtılır; lisans metni
 `bus-ticket-app/frontend/src/assets/fonts/` içindedir.
