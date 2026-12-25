@@ -1,5 +1,5 @@
 /* Sefer arama ve listeleme.
-   Bu sayfada mercan kırmızısı YALNIZCA satır üzerine gelince oktadır. */
+   Bu sayfada vurgu rengi YALNIZCA satır üzerine gelince oktadır. */
 
 /* ── Arama formu: tek satır, etiket üstte, değer büyük ─── */
 .sf-search {
@@ -31,16 +31,16 @@
   margin: clamp(3.5rem, 10vh, 6rem) 0 clamp(1.5rem, 4vh, 2.5rem);
 }
 .sf-results-title {
-  font-size: clamp(3rem, 7.5vw, 6.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-size: var(--sf-fs-title);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
 .sf-results-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem 1.5rem;
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
 }
 .sf-results-meta p {
   color: var(--sf-muted);
@@ -84,15 +84,15 @@
   outline-offset: -2px;
 }
 .sf-trip__no {
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   color: var(--sf-muted);
   font-variant-numeric: tabular-nums;
 }
 .sf-trip__route {
-  font-family: var(--sf-serif);
-  font-size: clamp(1.875rem, 3.4vw, 2.875rem);
-  line-height: 1.05;
+  font-size: var(--sf-fs-h2);
+  font-weight: 500;
+  line-height: 1.2;
 }
 .sf-trip__route-arrow {
   margin: 0 0.3em;
@@ -105,14 +105,14 @@
   font-variant-numeric: tabular-nums;
 }
 .sf-trip__time {
-  font-size: 1.0625rem;
+  font-size: var(--sf-fs-body);
 }
 .sf-trip__day {
   color: var(--sf-muted);
 }
 .sf-trip__price {
   color: var(--sf-ink);
-  font-size: 1.0625rem;
+  font-size: var(--sf-fs-body);
   font-variant-numeric: tabular-nums;
 }
 .sf-trip__cta {
@@ -120,7 +120,7 @@
   justify-content: flex-end;
   align-items: baseline;
   gap: 0.6rem;
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
   white-space: nowrap;
 }
 .sf-trip__go {
@@ -132,7 +132,7 @@
   transform: translateX(6px);
   color: var(--sf-accent);
 }
-/* #6B6B6B, #E4E4E4 üzerinde küçük yazı için yetersiz: üzerine gelince koyulaşsın */
+/* İkincil gri, yüzey renginde sınıra yakın: üzerine gelince koyulaşsın */
 .sf-trip__link:hover :is(.sf-trip__no, .sf-trip__day),
 .sf-trip__link:focus-visible :is(.sf-trip__no, .sf-trip__day) {
   color: var(--sf-ink);

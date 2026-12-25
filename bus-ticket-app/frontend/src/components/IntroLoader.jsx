@@ -1,26 +1,48 @@
 import { useEffect, useRef, useState } from 'react';
 import { markIntroSeen } from './introState';
 
-const COUNT_MS = 1200; // 00 -> 100 sayma süresi
-const EXIT_MS = 500;   // yukarı kayma süresi (seatify.css .sf-intro transition ile aynı)
-// Toplam: 1200 + 500 = 1700 ms; güvenlik zamanlayıcısı en geç 2000 ms'de kapatır
+// Zamanlama (toplam en fazla 1.5 sn):
+//   COUNT_MS  -> sayaç 0'dan 100'e
+//   SPREAD_MS -> kareler merkezden kenara doğru sırayla kaybolur (en uzaktaki karenin gecikmesi)
+//   CELL_MS   -> tek bir karenin kaybolma süresi (seatify.css .sf-intro__cell ile aynı)
+const COUNT_MS = 750;
+const SPREAD_MS = 380;
+const CELL_MS = 260;
+const EXIT_MS = SPREAD_MS + CELL_MS;      // 640
+const LIMIT_MS = 1500;                     // güvenlik sınırı
 
-const STOPS = [25, 50, 75];
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
-// Yavaş başla, hızlan, yavaş bitir
-const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// Ekranı kaplayan kare ızgara. Her karenin merkeze uzaklığı 0..1 arası --d değişkeninde.
+function buildGrid() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const size = w < 760 ? 32 : 44;
+  const cols = Math.ceil(w / size);
+  const rows = Math.ceil(h / size);
+  const cx = (cols - 1) / 2;
+  const cy = (rows - 1) / 2;
+  const max = Math.hypot(cx, cy) || 1;
+  const cells = [];
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      cells.push((Math.hypot(c - cx, r - cy) / max).toFixed(3));
+    }
+  }
+  return { size, cols, cells };
+}
 
 export default function IntroLoader({ onLeave, onDone }) {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const doneRef = useRef(false);
+  const [grid] = useState(buildGrid); // ızgara yalnızca bir kez hesaplanır
 
   useEffect(() => {
     markIntroSeen();
 
     let frame;
     let exitTimer;
-    let safetyTimer;
     const start = performance.now();
 
     const finish = () => {
@@ -31,7 +53,7 @@ export default function IntroLoader({ onLeave, onDone }) {
 
     const tick = (now) => {
       const t = Math.min((now - start) / COUNT_MS, 1);
-      setProgress(Math.round(easeInOutCubic(t) * 100));
+      setProgress(Math.round(easeOutCubic(t) * 100));
       if (t < 1) {
         frame = requestAnimationFrame(tick);
       } else {
@@ -42,8 +64,8 @@ export default function IntroLoader({ onLeave, onDone }) {
     };
     frame = requestAnimationFrame(tick);
 
-    // Sekme arka plandaysa requestAnimationFrame durur; 2 sn sınırını yine de garanti et
-    safetyTimer = setTimeout(finish, 2000);
+    // Sekme arka plandaysa requestAnimationFrame durur; 1.5 sn sınırını yine de garanti et
+    const safetyTimer = setTimeout(finish, LIMIT_MS);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -52,32 +74,26 @@ export default function IntroLoader({ onLeave, onDone }) {
     };
   }, [onLeave, onDone]);
 
-  const count = String(progress).padStart(2, '0');
-
   return (
-    <div className={`sf-intro${leaving ? ' is-leaving' : ''}`} role="status" aria-live="off">
+    <div
+      className={`sf-intro${leaving ? ' is-leaving' : ''}`}
+      role="status"
+      aria-live="off"
+      style={{ '--sf-cell': `${grid.size}px`, '--sf-cols': grid.cols, '--sf-spread': `${SPREAD_MS}ms` }}
+    >
       <span className="sf-visually-hidden">Loading Seatify</span>
 
-      <div className="sf-intro__top" aria-hidden="true">
-        <span>Preparing your journey</span>
-        <span className="sf-intro__count">{count}</span>
+      <div className="sf-intro__grid" aria-hidden="true">
+        {grid.cells.map((d, i) => (
+          <span key={i} className="sf-intro__cell" style={{ '--d': d }} />
+        ))}
       </div>
 
-      <p className="sf-intro__word" aria-hidden="true">SEATIFY</p>
-
-      <div className="sf-road" aria-hidden="true">
-        <div className="sf-road__labels">
-          <span>Departure</span>
-          <span>Arrival</span>
-        </div>
-        <div className="sf-road__track">
-          <div className="sf-road__fill" style={{ transform: `scaleX(${progress / 100})` }} />
-          {STOPS.map((s) => (
-            <span key={s} className="sf-road__stop" style={{ left: `${s}%` }} />
-          ))}
-          <span className="sf-road__dot" style={{ left: `${progress}%` }} />
-        </div>
-      </div>
+      <span className="sf-intro__brand" aria-hidden="true">Seatify</span>
+      <span className="sf-intro__count" aria-hidden="true">
+        {String(progress).padStart(3, '0')}
+        <span className="sf-intro__pct">%</span>
+      </span>
     </div>
   );
 }

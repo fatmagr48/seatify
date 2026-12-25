@@ -12,7 +12,7 @@
   overflow-y: auto;
 }
 .sf-admin__aside .sf-h2 {
-  font-size: 1.75rem;
+  font-size: var(--sf-fs-h2);
 }
 .sf-admin__booking {
   gap: clamp(2rem, 4vw, 3.5rem);
@@ -35,7 +35,7 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   color: var(--sf-muted);
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
   cursor: pointer;
 }
 .sf-tab[aria-selected='true'] {
@@ -54,12 +54,12 @@
 .sf-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
 }
 .sf-table th {
   text-align: left;
   font-weight: 400;
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-muted);
@@ -83,11 +83,11 @@
   gap: 0.25rem;
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--sf-rule);
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
 }
 .sf-log time,
 .sf-log small {
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   color: var(--sf-muted);
   font-variant-numeric: tabular-nums;
 }

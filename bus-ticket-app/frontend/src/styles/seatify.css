@@ -1,31 +1,43 @@
 /*
  * Seatify tasarım sistemi: ortak katman
- * Sade, editoryal, bol boşluklu. Gölge, gradient, cam efekti ve yuvarlak köşe yok.
+ * Tasarım v2: küçük yazılar, düz yüzeyler, sıkı ve hizalı grid.
+ * Gölge ve gradient yok, köşeler en fazla 4px (--sf-radius).
  *
- * Renkler ve fontlar YALNIZCA aşağıdaki :root bloğunda tanımlıdır.
- * Sayfa stilleri (styles/pages/*.css) ve component'ler bu değişkenleri kullanır.
+ * Renkler, fontlar ve yazı boyutları YALNIZCA aşağıdaki :root bloğunda tanımlıdır.
+ * Sayfa stilleri (styles/pages/*.css) ve component'ler bu değişkenleri kullanır;
+ * yolcu ve admin sayfaları birlikte değişir.
  *
  * Kontrast notları (WCAG):
- *   #1C1C1C / #ECECEC  14.43  her yerde
- *   #6B6B6B / #ECECEC   4.51  küçük yazı için sınırda geçer -> gri etiketler YALNIZCA ana zeminde
- *   #6B6B6B / #E4E4E4   4.19  küçük yazıda kullanma
- *   #FF4D4D / #ECECEC   2.77  yazı olarak ASLA kullanma, yalnızca süs (nokta, ok, çizgi)
- *   #1C1C1C / #FF4D4D   5.21  kırmızı zemin üstüne koyu yazı uygun
+ *   #111111 / #F2F2F0  17.4   her yerde
+ *   #666666 / #F2F2F0   5.2   küçük yazı uygun
+ *   #666666 / #E8E8E5   4.8   küçük yazı uygun (sınıra yakın)
+ *   #2F6BFF / #F2F2F0   4.1   küçük yazıda KULLANMA; büyük yazı, çizgi, nokta, ok için uygun
+ *   #FFFFFF / #2F6BFF   4.6   mavi zemin üstüne beyaz yazı uygun
+ *   #D6D6D2 çizgisi yalnızca ayırıcı; form kenarları koyu (#111111) çizgi kullanır
  */
 
 @import './fonts.css';
 
 :root {
-  --sf-bg: #ECECEC;
-  --sf-surface: #E4E4E4;
-  --sf-ink: #1C1C1C;
-  --sf-muted: #6B6B6B;
-  --sf-accent: #FF4D4D;
-  --sf-rule: rgba(28, 28, 28, 0.16);
-  --sf-scrim: rgba(28, 28, 28, 0.32);
+  --sf-bg: #F2F2F0;
+  --sf-surface: #E8E8E5;
+  --sf-ink: #111111;
+  --sf-muted: #666666;
+  --sf-accent: #2F6BFF;
+  --sf-on-accent: #FFFFFF;
+  --sf-rule: #D6D6D2;
+  --sf-scrim: rgba(17, 17, 17, 0.32);
 
-  --sf-serif: 'Instrument Serif', 'Times New Roman', serif;
-  --sf-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sf-sans: 'TikTok Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Yazı boyutları */
+  --sf-fs-label: 0.75rem;   /* 12px: etiket, üst yazı, sayaç */
+  --sf-fs-body: 0.875rem;   /* 14px: gövde */
+  --sf-fs-h2: 1.125rem;     /* 18px: bölüm başlığı */
+  --sf-fs-title: clamp(1.375rem, 2.4vw, 1.75rem); /* sayfa başlığı: en fazla 28px */
+  --sf-fs-input: 0.875rem;  /* masaüstünde 14px; mobilde 16px (aşağıda) */
+
+  --sf-radius: 2px;         /* üst sınır 4px */
 
   /* Yerleşim: içerik en fazla --sf-max genişliğinde ve HER ZAMAN ortada.
      --sf-pad-x iki yanda eşit boşluk verir: dar ekranda --sf-gutter,
@@ -58,8 +70,8 @@ body {
   font-family: var(--sf-sans);
   background: var(--sf-bg);
   color: var(--sf-ink);
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-size: var(--sf-fs-body);
+  line-height: 1.5;
   font-feature-settings: 'kern';
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -73,8 +85,7 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--sf-serif);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--sf-ink);
 }
@@ -115,7 +126,7 @@ a {
   padding: 0.6rem 1rem;
   background: var(--sf-ink);
   color: var(--sf-bg);
-  font-size: 0.8125rem;
+  font-size: var(--sf-fs-label);
   text-decoration: none;
 }
 .sf-skip-link:focus-visible {
@@ -146,7 +157,7 @@ a {
 
 .sf-wordmark {
   grid-column: 2;
-  font-size: 0.8125rem;
+  font-size: var(--sf-fs-label);
   font-weight: 600;
   letter-spacing: 0.32em;
   /* harf aralığı sağda boşluk bırakır, ortalamak için telafi */
@@ -158,7 +169,7 @@ a {
 .sf-header__meta {
   grid-column: 3;
   justify-self: end;
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-muted);
@@ -213,7 +224,7 @@ a {
   transform: rotate(-45deg);
 }
 .sf-menu-button__label {
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -251,9 +262,9 @@ a {
   align-items: baseline;
   gap: clamp(1rem, 3vw, 2.5rem);
   padding: clamp(0.6rem, 1.6vh, 1rem) 0;
-  font-family: var(--sf-serif);
-  font-size: clamp(2.6rem, 8vw, 6.5rem);
-  line-height: 1;
+  font-size: var(--sf-fs-title);
+  font-weight: 500;
+  line-height: 1.1;
   text-decoration: none;
   color: var(--sf-ink);
   background: none;
@@ -263,12 +274,10 @@ a {
   cursor: pointer;
 }
 .sf-menu__index {
-  font-family: var(--sf-sans);
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   color: var(--sf-muted);
   min-width: 1.75rem;
-  transform: translateY(-0.2em);
 }
 .sf-menu__text {
   position: relative;
@@ -320,7 +329,7 @@ a {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--sf-fs-label);
   color: var(--sf-ink);
   background: none;
   border: 0;
@@ -334,31 +343,24 @@ a {
 
 /* ── Yazı ──────────────────────────────────────────────── */
 .sf-eyebrow {
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-muted);
   margin: 0 0 1.25rem;
 }
-.sf-display {
-  font-family: var(--sf-serif);
-  font-weight: 400;
-  font-size: clamp(4rem, 12vw, 10.5rem);
-  line-height: 0.88;
-  letter-spacing: -0.025em;
+.sf-display,
+.sf-title {
+  font-weight: 500;
+  font-size: var(--sf-fs-title);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
 }
+/* başlığın ikinci satırı: aynı font, ikincil renk (italik yok) */
 .sf-display em,
 .sf-title em {
-  font-style: italic;
-  /* italik harflerin (ör. "y") kuyruğu sol kenardan taşmasın */
-  padding-left: 0.1em;
-}
-.sf-title {
-  font-family: var(--sf-serif);
-  font-weight: 400;
-  font-size: clamp(3.25rem, 9vw, 8rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-style: normal;
+  color: var(--sf-muted);
 }
 .sf-lede {
   max-width: 34rem;
@@ -366,21 +368,20 @@ a {
   color: var(--sf-muted);
 }
 .sf-h2 {
-  font-family: var(--sf-serif);
-  font-weight: 400;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1;
-  margin-bottom: 1.25rem;
+  font-weight: 500;
+  font-size: var(--sf-fs-h2);
+  line-height: 1.2;
+  margin-bottom: 1rem;
 }
 .sf-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-muted);
 }
 .sf-note {
-  font-size: 0.8125rem;
+  font-size: var(--sf-fs-label);
   color: var(--sf-muted);
 }
 .sf-num {
@@ -401,7 +402,7 @@ a {
   border-bottom: 1px solid var(--sf-rule);
 }
 .sf-info dt {
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-muted);
@@ -461,12 +462,12 @@ button.sf-link {
   border-bottom: 1px solid var(--sf-ink);
   border-radius: 0;
   padding: 0.45rem 0 0.6rem;
-  font-size: 1.0625rem;
+  font-size: var(--sf-fs-input);
   color: var(--sf-ink);
 }
 .sf-input--lg {
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  min-height: 3.25rem;
+  font-size: max(var(--sf-fs-input), 1rem);
+  min-height: 3rem;
 }
 .sf-input::placeholder {
   color: var(--sf-muted);
@@ -508,13 +509,13 @@ button.sf-link {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  min-height: 3.5rem;
-  padding: 0 1.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
   background: var(--sf-ink);
   color: var(--sf-bg);
   border: 1px solid var(--sf-ink);
-  border-radius: 0;
-  font-size: 0.875rem;
+  border-radius: var(--sf-radius);
+  font-size: var(--sf-fs-body);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-decoration: none;
@@ -538,6 +539,7 @@ button.sf-link {
 }
 .sf-button__arrow {
   font-size: 1.1rem;
+  line-height: 1;
   transition: transform 0.3s var(--sf-ease);
 }
 .sf-button:hover:not(:disabled) .sf-button__arrow,
@@ -565,6 +567,8 @@ button.sf-link {
 .sf-toggle {
   display: inline-flex;
   border: 1px solid var(--sf-ink);
+  border-radius: var(--sf-radius);
+  overflow: hidden;
 }
 .sf-toggle button {
   min-height: 44px;
@@ -572,7 +576,7 @@ button.sf-link {
   background: transparent;
   border: 0;
   color: var(--sf-ink);
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
   cursor: pointer;
 }
 .sf-toggle button + button {
@@ -617,7 +621,7 @@ button.sf-link {
   background: var(--sf-surface);
   border-left: 2px solid var(--sf-accent);
   color: var(--sf-ink);
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
 }
 .sf-alert__label {
   font-weight: 600;
@@ -637,10 +641,9 @@ button.sf-link {
   border-bottom: 1px solid var(--sf-rule);
 }
 .sf-empty__title {
-  font-family: var(--sf-serif);
-  font-weight: 400;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1;
+  font-weight: 500;
+  font-size: var(--sf-fs-h2);
+  line-height: 1.2;
   margin-bottom: 0.75rem;
 }
 .sf-empty p {
@@ -689,7 +692,7 @@ button.sf-link {
   border: 1px solid var(--sf-ink);
   border-radius: 0;
   color: var(--sf-ink);
-  font-size: 0.75rem;
+  font-size: var(--sf-fs-label);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
@@ -716,11 +719,11 @@ button.sf-link {
   background: var(--sf-muted);
   border-color: var(--sf-muted);
 }
-/* Seçili: kırmızı zemin + koyu yazı + kalın çerçeve + onay işareti (SVG) */
+/* Seçili: mavi zemin + beyaz yazı + kalın çerçeve + onay işareti (SVG) */
 .sf-seat.is-selected {
   background: var(--sf-accent);
   border: 2px solid var(--sf-ink);
-  color: var(--sf-ink);
+  color: var(--sf-on-accent);
 }
 /* Seçilemez (cinsiyet kuralı): kesik çerçeve + açık çapraz çizgi */
 .sf-seat.is-restricted {
@@ -748,7 +751,7 @@ button.sf-link {
   padding: 1.25rem 0;
   border-top: 1px solid var(--sf-rule);
   border-bottom: 1px solid var(--sf-rule);
-  font-size: 0.8125rem;
+  font-size: var(--sf-fs-label);
 }
 .sf-legend li {
   display: flex;
@@ -791,7 +794,7 @@ button.sf-link {
   margin-bottom: 2rem;
 }
 .sf-sheet__title {
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-size: var(--sf-fs-title);
 }
 .sf-sheet__actions {
   display: grid;
@@ -827,7 +830,7 @@ button.sf-link {
   padding: 1rem 0.5rem 1rem 1.1rem;
   background: var(--sf-ink);
   color: var(--sf-bg);
-  font-size: 0.875rem;
+  font-size: var(--sf-fs-body);
   animation: sf-toast-in 0.35s var(--sf-ease) both;
 }
 .sf-toast__mark {
@@ -836,7 +839,7 @@ button.sf-link {
   margin-top: 0.45em;
   background: var(--sf-bg);
 }
-/* hata: kırmızı yuvarlak (başarı: açık kare): şekil de farklı */
+/* hata: mavi yuvarlak (başarı: açık kare): şekil de farklı */
 .sf-toast--error .sf-toast__mark {
   background: var(--sf-accent);
   border-radius: 50%;
@@ -866,86 +869,58 @@ button.sf-link {
 }
 
 /* ── Yükleme ekranı ────────────────────────────────────── */
+/* Ekranı koyu küçük kareler kaplar; sayaç 100 olunca kareler merkezden
+   kenarlara doğru sırayla kaybolur ve alttaki sayfa ortaya çıkar. */
 .sf-intro {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: var(--sf-bg);
-  color: var(--sf-ink);
+  color: var(--sf-bg);
+  pointer-events: none;
+}
+.sf-intro__grid {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: var(--sf-gutter) var(--sf-pad-x);
-  transition: transform 0.5s var(--sf-ease);
-  will-change: transform;
+  grid-template-columns: repeat(var(--sf-cols), var(--sf-cell));
+  grid-auto-rows: var(--sf-cell);
+  overflow: hidden;
 }
-.sf-intro.is-leaving {
-  transform: translateY(-100%);
+.sf-intro__cell {
+  /* komşu kareler arasında saç teli boşluk kalmasın */
+  margin: 0 -0.5px -0.5px 0;
+  background: var(--sf-ink);
+  transition: transform 260ms var(--sf-ease), opacity 260ms linear;
+  transition-delay: calc(var(--d) * var(--sf-spread));
 }
-.sf-intro__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.75rem;
+.sf-intro.is-leaving .sf-intro__cell {
+  transform: scale(0);
+  opacity: 0;
+}
+.sf-intro__brand,
+.sf-intro__count {
+  position: absolute;
+  font-size: var(--sf-fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sf-muted);
+  transition: opacity 160ms linear;
+}
+.sf-intro__brand {
+  top: var(--sf-gutter);
+  left: var(--sf-pad-x);
 }
 .sf-intro__count {
+  right: var(--sf-pad-x);
+  bottom: var(--sf-gutter);
   font-variant-numeric: tabular-nums;
-  color: var(--sf-ink);
-  min-width: 3ch;
-  text-align: right;
 }
-.sf-intro__word {
-  align-self: center;
-  justify-self: center;
-  font-family: var(--sf-serif);
-  font-size: clamp(3.75rem, 17vw, 15rem);
-  line-height: 1;
-  letter-spacing: 0.02em;
+.sf-intro__pct {
+  margin-left: 0.15em;
+  opacity: 0.6;
 }
-.sf-road {
-  display: grid;
-  gap: 0.75rem;
-}
-.sf-road__labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sf-muted);
-}
-.sf-road__track {
-  position: relative;
-  height: 1px;
-  background: var(--sf-rule);
-}
-.sf-road__fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 1px;
-  width: 100%;
-  background: var(--sf-ink);
-  transform-origin: left;
-}
-.sf-road__stop {
-  position: absolute;
-  top: -3px;
-  width: 1px;
-  height: 7px;
-  background: var(--sf-ink);
-}
-.sf-road__dot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  margin: -4px 0 0 -4.5px;
-  border-radius: 50%;
-  background: var(--sf-accent);
+.sf-intro.is-leaving .sf-intro__brand,
+.sf-intro.is-leaving .sf-intro__count {
+  opacity: 0;
 }
 
 /* ── Açılış animasyonu (sırayla belirme) ───────────────── */
@@ -964,6 +939,9 @@ button.sf-link {
 
 /* ── Mobil ─────────────────────────────────────────────── */
 @media (max-width: 760px) {
+  :root {
+    --sf-fs-input: 1rem;
+  }
   .sf-split {
     grid-template-columns: minmax(0, 1fr);
   }
