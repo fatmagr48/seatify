@@ -71,3 +71,6 @@ Thumbs.db
 # Project specific
 log.txt
 bus-ticket-app/scratch/
+
+# Backups
+*.bak
