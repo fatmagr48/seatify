@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react';
+import { CloseIcon } from '../components/ui/Icon';
 
 const ToastContext = createContext();
 
@@ -30,11 +31,11 @@ export const ToastProvider = ({ children }) => {
                     <li key={t.id} className={`sf-toast${t.type === 'error' ? ' sf-toast--error' : ''}`} role={t.type === 'error' ? 'alert' : 'status'}>
                         <span className="sf-toast__mark" aria-hidden="true" />
                         <div>
-                            <span className="sf-toast__label">{t.type === 'error' ? 'Hata' : 'Tamam'}</span>
+                            <span className="sf-toast__label">{t.type === 'error' ? 'Error' : 'Done'}</span>
                             {t.message}
                         </div>
-                        <button type="button" className="sf-toast__close" onClick={() => removeToast(t.id)} aria-label="Bildirimi kapat">
-                            <span aria-hidden="true">×</span>
+                        <button type="button" className="sf-toast__close" onClick={() => removeToast(t.id)} aria-label="Dismiss notification">
+                            <CloseIcon width={16} height={16} />
                         </button>
                     </li>
                 ))}

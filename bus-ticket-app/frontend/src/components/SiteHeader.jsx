@@ -24,13 +24,13 @@ export default function SiteHeader() {
 
   const links = token
     ? [
-        { to: '/trips', label: 'Seferler' },
-        ...(isAdmin ? [{ to: '/admin', label: 'Yönetim' }] : []),
+        { to: '/trips', label: 'Trips' },
+        ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
       ]
     : [
-        { to: '/login', label: 'Giriş yap' },
-        { to: '/register', label: 'Hesap oluştur' },
-        { to: '/admin-login', label: 'Yönetici girişi' },
+        { to: '/login', label: 'Sign in' },
+        { to: '/register', label: 'Create account' },
+        { to: '/admin-login', label: 'Admin sign in' },
       ];
 
   // Menü açıkken: arka plan kaymasın, Esc kapatsın, Tab menü içinde dönsün
@@ -73,7 +73,7 @@ export default function SiteHeader() {
 
   return (
     <>
-      <a className="sf-skip-link" href="#sf-main">İçeriğe geç</a>
+      <a className="sf-skip-link" href="#sf-main">Skip to content</a>
 
       <header className={`sf-header${open ? ' is-menu-open' : ''}`}>
         <button
@@ -85,18 +85,18 @@ export default function SiteHeader() {
           onClick={() => setOpen((v) => !v)}
         >
           <span className="sf-menu-button__lines" aria-hidden="true" />
-          <span className="sf-menu-button__label">{open ? 'Kapat' : 'Menü'}</span>
+          <span className="sf-menu-button__label">{open ? 'Close' : 'Menu'}</span>
         </button>
 
-        <Link to={home} className="sf-wordmark" aria-label="Seatify ana sayfa">
+        <Link to={home} className="sf-wordmark" aria-label="Seatify home">
           SEATIFY
         </Link>
 
         <div className="sf-header__meta">
           {token ? (
-            <span className="sf-header__meta-text">{isAdmin ? 'Yönetici' : 'Yolcu'}</span>
+            <span className="sf-header__meta-text">{isAdmin ? 'Admin' : 'Passenger'}</span>
           ) : (
-            location.pathname !== '/login' && <Link to="/login">Giriş</Link>
+            location.pathname !== '/login' && <Link to="/login">Sign in</Link>
           )}
         </div>
       </header>
@@ -105,7 +105,7 @@ export default function SiteHeader() {
         id={MENU_ID}
         ref={menuRef}
         className="sf-menu"
-        aria-label="Ana menü"
+        aria-label="Main menu"
         hidden={!open}
       >
         <ul className="sf-menu__list">
@@ -130,7 +130,7 @@ export default function SiteHeader() {
                 <span className="sf-menu__index" aria-hidden="true">
                   {String(links.length + 1).padStart(2, '0')}
                 </span>
-                <span className="sf-menu__text">Çıkış yap</span>
+                <span className="sf-menu__text">Sign out</span>
               </button>
             </li>
           )}
@@ -138,12 +138,12 @@ export default function SiteHeader() {
 
         <dl className="sf-info sf-menu__foot">
           <div className="sf-info__row">
-            <dt>Oturum</dt>
-            <dd>{token ? (isAdmin ? 'Yönetici' : 'Yolcu') : 'Giriş yapılmadı'}</dd>
+            <dt>Session</dt>
+            <dd>{token ? (isAdmin ? 'Admin' : 'Passenger') : 'Not signed in'}</dd>
           </div>
           <div className="sf-info__row">
-            <dt>Koltuk düzeni</dt>
-            <dd>2+1, 14 sıra</dd>
+            <dt>Seat layout</dt>
+            <dd>2+1, 14 rows</dd>
           </div>
         </dl>
       </nav>

@@ -56,10 +56,10 @@ export default function IntroLoader({ onLeave, onDone }) {
 
   return (
     <div className={`sf-intro${leaving ? ' is-leaving' : ''}`} role="status" aria-live="off">
-      <span className="sf-visually-hidden">Seatify yükleniyor</span>
+      <span className="sf-visually-hidden">Loading Seatify</span>
 
       <div className="sf-intro__top" aria-hidden="true">
-        <span>Yolculuk hazırlanıyor</span>
+        <span>Preparing your journey</span>
         <span className="sf-intro__count">{count}</span>
       </div>
 
@@ -67,8 +67,8 @@ export default function IntroLoader({ onLeave, onDone }) {
 
       <div className="sf-road" aria-hidden="true">
         <div className="sf-road__labels">
-          <span>Kalkış</span>
-          <span>Varış</span>
+          <span>Departure</span>
+          <span>Arrival</span>
         </div>
         <div className="sf-road__track">
           <div className="sf-road__fill" style={{ transform: `scaleX(${progress / 100})` }} />

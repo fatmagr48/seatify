@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { CheckIcon } from './ui/Icon';
 
 // 2+1 düzen: A ve B yan yana, C tekli (koridorun öbür tarafı)
 const COLUMNS = ['A', 'B', 'C'];
@@ -8,14 +9,14 @@ const parseSeat = (seatNumber) => ({
 });
 
 function describe(seat, isSelected, isRestricted) {
-  if (isSelected) return { cls: 'is-selected', mark: '✓', text: 'seçili' };
+  if (isSelected) return { cls: 'is-selected', mark: <CheckIcon width={11} height={11} />, text: 'selected' };
   if (seat.is_reserved) {
     return seat.gender === 'female'
-      ? { cls: 'is-taken is-taken-female', mark: 'K', text: 'dolu, kadın yolcu' }
-      : { cls: 'is-taken is-taken-male', mark: 'E', text: 'dolu, erkek yolcu' };
+      ? { cls: 'is-taken is-taken-female', mark: 'F', text: 'taken, female passenger' }
+      : { cls: 'is-taken is-taken-male', mark: 'M', text: 'taken, male passenger' };
   }
-  if (isRestricted) return { cls: 'is-restricted', mark: null, text: 'seçilemez, yan koltuktaki yolcunun cinsiyeti farklı' };
-  return { cls: '', mark: null, text: 'boş' };
+  if (isRestricted) return { cls: 'is-restricted', mark: null, text: 'unavailable, the passenger next to it is of a different gender' };
+  return { cls: '', mark: null, text: 'free' };
 }
 
 /**
@@ -23,7 +24,7 @@ function describe(seat, isSelected, isRestricted) {
  * Klavye: ok tuşlarıyla gezilir, Enter / Boşluk ile seçilir (yalnızca bir koltuk Tab sırasındadır).
  * onSelect yalnızca dolu OLMAYAN koltuklar için çağrılır (eski davranışla aynı).
  */
-export default function SeatGrid({ seats, selectedSeat, isRestricted = () => false, onSelect, onInspect, label = 'Koltuk haritası' }) {
+export default function SeatGrid({ seats, selectedSeat, isRestricted = () => false, onSelect, onInspect, label = 'Seat map' }) {
   const [focused, setFocused] = useState(null);
   const buttons = useRef({});
 
@@ -83,11 +84,11 @@ export default function SeatGrid({ seats, selectedSeat, isRestricted = () => fal
   return (
     <div className="sf-cabin" role="group" aria-label={label} aria-describedby="sf-cabin-help">
       <p id="sf-cabin-help" className="sf-visually-hidden">
-        Ok tuşlarıyla koltuklar arasında gez, Enter veya Boşluk ile seç.
+        Use the arrow keys to move between seats. Press Enter or Space to select.
       </p>
       <div className="sf-cabin__front" aria-hidden="true">
-        <span>Ön</span>
-        <span>Kapı</span>
+        <span>Front</span>
+        <span>Door</span>
       </div>
 
       {rows.map((row, i) => (
@@ -114,7 +115,7 @@ export default function SeatGrid({ seats, selectedSeat, isRestricted = () => fal
               className={`sf-seat ${state.cls}`}
               style={{ gridColumn: colIndex === 2 ? 4 : colIndex + 1, gridRow: i + 2 }}
               tabIndex={seatNumber === active ? 0 : -1}
-              aria-label={`Koltuk ${seatNumber}: ${state.text}`}
+              aria-label={`Seat ${seatNumber}: ${state.text}`}
               aria-pressed={selected}
               aria-disabled={seat.is_reserved || restricted || undefined}
               onClick={() => !seat.is_reserved && onSelect(seat)}
@@ -138,13 +139,13 @@ export default function SeatGrid({ seats, selectedSeat, isRestricted = () => fal
 /** Lejant: her durum renk + şekil/simge ile */
 export function SeatLegend({ showRestricted = true }) {
   return (
-    <ul className="sf-legend" aria-label="Koltuk durumları">
-      <li><span className="sf-seat" aria-hidden="true"><span>1A</span></span>Boş</li>
-      <li><span className="sf-seat is-selected" aria-hidden="true"><span>✓</span></span>Seçili</li>
-      <li><span className="sf-seat is-taken is-taken-female" aria-hidden="true"><span>K</span></span>Dolu, kadın</li>
-      <li><span className="sf-seat is-taken is-taken-male" aria-hidden="true"><span>E</span></span>Dolu, erkek</li>
+    <ul className="sf-legend" aria-label="Seat states">
+      <li><span className="sf-seat" aria-hidden="true"><span>1A</span></span>Free</li>
+      <li><span className="sf-seat is-selected" aria-hidden="true"><CheckIcon width={11} height={11} /></span>Selected</li>
+      <li><span className="sf-seat is-taken is-taken-female" aria-hidden="true"><span>F</span></span>Taken, female</li>
+      <li><span className="sf-seat is-taken is-taken-male" aria-hidden="true"><span>M</span></span>Taken, male</li>
       {showRestricted && (
-        <li><span className="sf-seat is-restricted" aria-hidden="true"><span>1B</span></span>Seçilemez (cinsiyet kuralı)</li>
+        <li><span className="sf-seat is-restricted" aria-hidden="true"><span>1B</span></span>Unavailable (gender rule)</li>
       )}
     </ul>
   );
