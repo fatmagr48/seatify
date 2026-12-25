@@ -5,7 +5,7 @@
 
    OTOBÜS BOYUTU: yalnızca aşağıdaki --bus-width değişkeni (masaüstü) ve
    dosyanın sonundaki mobil bloktaki --bus-width (mobil ve tablet).
-   Gölge, parlama ve perspektif bu değere göre kendiliğinden ölçeklenir. */
+   Gölge, su halkaları, parlama ve perspektif bu değere göre kendiliğinden ölçeklenir. */
 
 .sf-login {
   --bus-width: clamp(420px, 40vw, 620px);
@@ -22,13 +22,17 @@
   margin-inline: auto;
   min-height: calc(100vh - var(--sf-header-h));
   min-height: calc(100dvh - var(--sf-header-h));
-  /* eğim sırasında yatay kaydırma çubuğu çıkmasın */
-  overflow-x: clip;
+}
+/* Eğim ve su halkaları kaydırma çubuğu açmasın. Kırpma tam ekran genişliğinde (AuthStage.jsx):
+   halkalar 1200px'lik içerik kutusunun kenarında düz çizgiyle kesilmez. */
+.sf-login-clip {
+  overflow: clip;
 }
 
 /* ── Form sütunu ───────────────────────────────────────── */
 .sf-login__side {
   position: relative;
+  z-index: 1; /* form ve yazılar su halkalarının önünde */
   display: grid;
   place-items: center start;
   padding: 4rem 0;
@@ -130,38 +134,106 @@
   width: 100%;
   height: auto;
 }
-/* Cam parlaması: yalnızca otobüsün dolu piksellerinde (alfa maskesi), renkleri soldurmadan */
+/* Parlama: resimle aynı kutu (inset: 0) ve resimle aynı dosya (--bus-src, LoginBus.jsx
+   BUS_IMAGE'dan verir) ile maskeli: görselin dışına ve saydam alanlarına hiç düşmez. */
 .sf-bus__glass {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  mix-blend-mode: soft-light;
-  -webkit-mask-image: url('/images/bus.webp');
-  mask-image: url('/images/bus.webp');
+  -webkit-mask-image: var(--bus-src);
+  mask-image: var(--bus-src);
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
 }
+/* küçük, yumuşak kenarlı, en fazla %20 opak ışık */
 .sf-bus__glare {
   position: absolute;
   left: var(--gx, 30%);
   top: var(--gy, 30%);
-  width: 50%;
+  width: 26%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.7);
-  filter: blur(calc(var(--bus-width) * 0.05));
+  background: #FFFFFF;
+  opacity: 0.18;
+  filter: blur(calc(var(--bus-width) * 0.04));
 }
-/* Yerdeki yumuşak gölge: otobüs yükselince küçülür ve açılır */
+
+/* ── Su: adanın altından yayılan halkalar ──────────────────
+   Ölçüler görselden: ada tabanı yatayda %46.5 merkezli, genişliği görselin %92.8'i,
+   yassı elips (yükseklik = genişlik x 0.37). Halkalar aynı oranda, aynı merkezde
+   (su seviyesi: görsel yüksekliğinin %92'si). Bir tur 12s = süzülmenin bir gidiş-dönüşü
+   (6s alternate); üç halka 4s arayla doğar. */
+.sf-bus {
+  --water-ring: #BCE4E9;   /* açık turkuaz (kaide #83C0C7'nin açığı) */
+  --water-ring-2: #C9EBDB; /* açık nane (alt gövde #B2DAC9'un açığı) */
+  --water-glint: #F4ECC3;  /* çok az açık sarı: güneşin yansıması */
+  --water-shadow: rgba(101, 171, 178, 0.3); /* turkuaz gölge (kaide gölgesi #65ABB2) */
+}
+.sf-bus__water {
+  position: absolute;
+  left: 46.5%;
+  top: 92%;
+  width: 210%;
+  aspect-ratio: 1 / 0.37;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* elips biçimli yumuşak sönüş: kenarda tamamen zemin rengi, görünen sınır yok */
+  -webkit-mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.35) 58%, transparent 90%);
+  mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.35) 58%, transparent 90%);
+}
+.sf-bus__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44.2%; /* 92.8 / 210: ada tabanı kadar */
+  aspect-ratio: 1 / 0.37;
+  translate: -50% -50%;
+  border: 2px solid var(--water-ring);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sf-ring 12s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+.sf-bus__ring:nth-child(2) {
+  border-color: var(--water-ring-2);
+  animation-delay: -4s;
+}
+.sf-bus__ring:nth-child(3) {
+  animation-delay: -8s;
+}
+@keyframes sf-ring {
+  0% { transform: scale(0.92); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: scale(2); opacity: 0; }
+}
+/* Güneşin suya düşen yansıması (güneş görselin %84.7'sinde) */
+.sf-bus__glint {
+  position: absolute;
+  left: 82%;
+  top: 95%;
+  width: 15%;
+  aspect-ratio: 1 / 0.25;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--water-glint);
+  opacity: 0.6;
+  filter: blur(calc(var(--bus-width) * 0.012));
+}
+/* Adanın altındaki gölge: turkuaz, taban merkezine hizalı; ada yükselince küçülür ve açılır */
 .sf-bus__shadow {
   position: absolute;
-  left: 16%;
-  width: 68%;
-  bottom: -1.5%;
-  aspect-ratio: 16 / 1;
+  left: 46.5%;
+  top: 92%;
+  width: 78%;
+  aspect-ratio: 1 / 0.22;
+  translate: -50% -50%;
   border-radius: 50%;
-  background: rgba(17, 17, 17, 0.1);
-  filter: blur(calc(var(--bus-width) * 0.012));
+  background: var(--water-shadow);
+  filter: blur(calc(var(--bus-width) * 0.025));
   animation: sf-bus-shadow 6s ease-in-out infinite alternate;
 }
 @keyframes sf-bus-float {
@@ -174,7 +246,8 @@
 }
 /* Sekme gizliyken dur */
 .sf-bus[data-paused='true'] .sf-bus__float,
-.sf-bus[data-paused='true'] .sf-bus__shadow {
+.sf-bus[data-paused='true'] .sf-bus__shadow,
+.sf-bus[data-paused='true'] .sf-bus__ring {
   animation-play-state: paused;
 }
 /* Hareket kapalı (mobil, dokunmatik, hareketi azalt): sabit otobüs, parlama yok */
@@ -218,6 +291,13 @@
     right: var(--sf-gutter);
   }
 }
+@media (max-width: 1023.98px) {
+  /* form otobüsün hemen altında: halkalar yazılara varmadan söner */
+  .sf-bus__water {
+    -webkit-mask-image: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.25) 42%, transparent 70%);
+    mask-image: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.25) 42%, transparent 70%);
+  }
+}
 @media (max-width: 759.98px) {
   .sf-login__visual {
     padding-top: 1rem;
@@ -234,7 +314,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sf-bus__float,
-  .sf-bus__shadow {
+  .sf-bus__shadow,
+  .sf-bus__ring {
     animation: none;
   }
+  /* halkalar sabit: iki durgun halka */
+  .sf-bus__ring:nth-child(1) { transform: scale(1.15); opacity: 0.8; }
+  .sf-bus__ring:nth-child(2) { transform: scale(1.5); opacity: 0.5; }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from './introState';
+import { BUS_IMAGE } from './busImage';
 
 // Giriş sayfasının arkasındaki balon otobüs. Yalnızca Login.jsx kullanır.
 // Hareket tamamen CSS değişkenleriyle yapılır (Three.js yok):
@@ -7,7 +8,6 @@ import { prefersReducedMotion } from './introState';
 //   --gx / --gy : cam parlamasının otobüs üzerindeki konumu (%)
 // Mobilde, dokunmatik ekranda ve "hareketi azalt" açıkken otobüs sabit durur.
 
-export const BUS_SRC = '/images/bus.webp';
 const MAX_TILT = 6;     // derece
 const SMOOTH = 0.08;    // her karede hedefe yaklaşma oranı (yumuşak takip)
 
@@ -96,25 +96,33 @@ export default function LoginBus({ onPointer }) {
   }, [onPointer]);
 
   return (
-    <div className="sf-bus" ref={rootRef} aria-hidden="true">
+    // Maske, ekrandaki resimle aynı dosyadan gelir (aynı değişken): --bus-src
+    <div className="sf-bus" ref={rootRef} aria-hidden="true" style={{ '--bus-src': `url("${BUS_IMAGE.src}")` }}>
+      {/* Su: adanın altından yayılan yassı halkalar, güneş yansıması ve turkuaz gölge */}
+      <div className="sf-bus__water">
+        <span className="sf-bus__ring" />
+        <span className="sf-bus__ring" />
+        <span className="sf-bus__ring" />
+      </div>
+      <span className="sf-bus__glint" />
+      <span className="sf-bus__shadow" />
       <div className="sf-bus__float">
         <div className="sf-bus__tilt">
           <img
             className="sf-bus__img"
-            src={BUS_SRC}
+            src={BUS_IMAGE.src}
             alt=""
-            width="1800"
-            height="1364"
+            width={BUS_IMAGE.width}
+            height={BUS_IMAGE.height}
             decoding="async"
             draggable="false"
           />
-          {/* cam parlaması: otobüsün şekliyle maskelenmiş bulanık ışık */}
+          {/* parlama: resimle aynı kutuda, resmin alfa kanalıyla maskeli; dışına taşamaz */}
           <span className="sf-bus__glass">
             <span className="sf-bus__glare" />
           </span>
         </div>
       </div>
-      <span className="sf-bus__shadow" />
     </div>
   );
 }

@@ -19,6 +19,9 @@ export default function AuthStage({ titleId, eyebrow, title, note, children }) {
   }, []);
 
   return (
+    // Dış kutu tam ekran genişliğinde kırpar: su halkaları 1200px'lik içerik kutusunun
+    // kenarında düz bir çizgiyle kesilmesin (yalnızca ekran kenarında, orada da sönmüş olur)
+    <div className="sf-login-clip">
     <div className="sf-login">
       <section className="sf-login__side" aria-labelledby={titleId}>
         <p className="sf-login__brand" aria-hidden="true">Seatify</p>
@@ -51,6 +54,7 @@ export default function AuthStage({ titleId, eyebrow, title, note, children }) {
           X 0000  Y 0000
         </p>
       </div>
+    </div>
     </div>
   );
 }

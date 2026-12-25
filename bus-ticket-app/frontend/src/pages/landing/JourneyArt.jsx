@@ -1,4 +1,5 @@
 import { cityLabel } from '../../utils/messages';
+import { BUS_IMAGE } from '../../components/busImage';
 
 /*
  * Tanıtım sayfasının çizim katmanları (hepsi süs: aria-hidden ebeveynin içinde).
@@ -111,10 +112,10 @@ export function LandingBus() {
       <span className="sf-lbus__shadow" data-layer="bus-shadow" />
       <div className="sf-lbus__body" data-layer="bus-body">
         <img
-          src="/images/bus.webp"
+          src={BUS_IMAGE.src}
           alt=""
-          width="1800"
-          height="1364"
+          width={BUS_IMAGE.width}
+          height={BUS_IMAGE.height}
           decoding="async"
           fetchPriority="high"
           draggable="false"

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { Button, Input, Select, TextLink, SwapIcon, CheckIcon } from '../components/ui';
 import { attachSquareFill } from '../components/squareFill';
+import { BUS_IMAGE_SMALL } from '../components/busImage';
 import {
   cityLabel, formatDay, formatInputDate, formatPrice, formatTime, plural, todayInputValue,
 } from '../utils/messages';
@@ -88,7 +89,7 @@ function Choice({ label, options, value, onChange }) {
 function EmptyState({ title, text, action }) {
   return (
     <div className="sf-empty sf-empty--bus">
-      <img className="sf-empty__bus" src="/images/bus-sm.webp" alt="" width="120" height="91" />
+      <img className="sf-empty__bus" src={BUS_IMAGE_SMALL.src} alt="" width="120" height="91" />
       <div>
         <h3 className="sf-empty__title">{title}</h3>
         {text && <p>{text}</p>}
@@ -297,7 +298,7 @@ export default function Trips() {
           <Button type="submit">Search</Button>
         </form>
 
-        <img className="sf-search-band__bus" src="/images/bus-sm.webp" alt="" width="160" height="121" />
+        <img className="sf-search-band__bus" src={BUS_IMAGE_SMALL.src} alt="" width="160" height="121" />
       </section>
 
       <section aria-labelledby="results-title" aria-busy={loading}>

@@ -35,7 +35,7 @@
   --sf-rule: #D6D6D2;
   --sf-scrim: rgba(17, 17, 17, 0.32);
 
-  /* Otobüs renkleri (public/images/bus.webp görselinden ölçüldü):
+  /* Otobüs renkleri (src/assets/images/bus.webp görselinden ölçüldü):
      turkuaz gövde, nane alt gövde, güneş sarısı krem, mercan çiçek/far */
   --sf-blue: #7CC8D6;        /* seçim, aktif durum, satır dolgusu (turkuaz) */
   --sf-blue-soft: #E1F3F6;   /* arama bandı, aktif filtre, iskelet satır */
