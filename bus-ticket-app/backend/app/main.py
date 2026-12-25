@@ -54,13 +54,14 @@ async def startup_event():
 
     # Graceful initialization of simulation and Messaging
     try:
-        asyncio.create_task(simulation_worker())
+        app.state.simulation_task = asyncio.create_task(simulation_worker())
         manager.start_listener()
         
         # Messaging initialization (Redis)
         await messaging_producer.start()
         consumer = MessagingConsumer(manager)
         await consumer.start()
+        app.state.messaging_consumer = consumer
         print("INFO:  Messaging services (Redis) started successfully.")
     except Exception as e:
         print(f"WARNING:  Failed to start Messaging or Simulation services: {e}")

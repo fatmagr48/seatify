@@ -35,13 +35,15 @@ class MessagingConsumer:
         self.redis = None
         self.manager = websocket_manager
         self.pubsub = None
+        self.task = None
 
     async def start(self):
         self.redis = await redis.from_url(REDIS_URL, decode_responses=True)
         self.pubsub = self.redis.pubsub()
         await self.pubsub.subscribe(RELIABLE_TOPIC)
         print(f"INFO:  Messaging Consumer (Redis) subscribed to {RELIABLE_TOPIC}")
-        asyncio.create_task(self.consume())
+        # Referansı saklanır: saklanmazsa görev çöp toplayıcıyla silinir ve admin akışı durur
+        self.task = asyncio.create_task(self.consume())
 
     async def consume(self):
         try:

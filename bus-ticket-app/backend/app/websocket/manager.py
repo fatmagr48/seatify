@@ -10,6 +10,7 @@ class ConnectionManager:
     def __init__(self):
         self.active_connections: dict[int, list[WebSocket]] = {}
         self.redis = redis.from_url(REDIS_URL)
+        self._listener_task = None
 
     async def connect(self, websocket: WebSocket, trip_id: int):
         await websocket.accept()
@@ -72,6 +73,7 @@ class ConnectionManager:
                     pass
 
     def start_listener(self):
-        asyncio.create_task(self._redis_listener())
+        # Referansı saklanır: saklanmazsa görev çöp toplayıcıyla silinebilir
+        self._listener_task = asyncio.create_task(self._redis_listener())
 
 manager = ConnectionManager()
