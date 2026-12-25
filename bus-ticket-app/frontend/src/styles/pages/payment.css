@@ -1,0 +1,30 @@
+/* Ödeme ve onay ekranı */
+.sf-pay__error {
+  margin-bottom: 1.5rem;
+}
+.sf-pay__submit {
+  margin-top: 2.25rem;
+}
+
+/* Onay ekranı: içerik ortadaki kapta, solda başlık sağda özet */
+.sf-done {
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2rem clamp(2.5rem, 7vw, 8rem);
+  /* ortada: sağ alttaki bildirim özetin üstüne binmesin */
+  align-items: center;
+  padding: clamp(2.5rem, 8vh, 6rem) var(--sf-pad-x) var(--sf-gutter);
+}
+.sf-done__aside {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (max-width: 760px) {
+  .sf-done {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}

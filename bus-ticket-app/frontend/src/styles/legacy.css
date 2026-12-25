@@ -99,14 +99,3 @@
   .sf-admin__aside { border-left: 0; padding-left: 0; max-height: none; }
   .sf-tabs { gap: 1.25rem; }
 }
-
-/* ── Ödeme sonucu ─────────────────────────────────────── */
-.sf-done {
-  min-height: calc(100vh - var(--sf-header-h));
-  min-height: calc(100dvh - var(--sf-header-h));
-  display: grid;
-  align-content: center;
-  gap: 2rem;
-  padding: var(--sf-gutter);
-  max-width: 60rem;
-}
