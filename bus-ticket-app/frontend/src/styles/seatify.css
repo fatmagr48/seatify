@@ -199,6 +199,25 @@ a {
   border-bottom: 1px solid currentColor;
   padding-bottom: 1px;
 }
+/* Tanıtım sayfası: "Sign in" + "Find a trip" (koyu küçük buton) */
+.sf-header__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.sf-header__meta a.sf-header__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: var(--sf-radius);
+  background: var(--sf-ink);
+  color: var(--sf-bg);
+}
+.sf-header__meta a.sf-header__cta:hover {
+  background: #333333;
+}
 
 /* İki ince çizgiden oluşan menü butonu */
 .sf-menu-button {
@@ -1000,6 +1019,16 @@ button.sf-link {
   }
   .sf-header__meta-text {
     display: none;
+  }
+  /* tanıtım sayfasında iki kısa yola yer açmak için logo sola gelir */
+  .sf-header--landing {
+    grid-template-columns: auto auto 1fr;
+  }
+  .sf-header--landing .sf-wordmark {
+    margin-left: 0.5rem;
+  }
+  .sf-header__actions {
+    gap: 0.9rem;
   }
   .sf-menu-button__label {
     /* ekran okuyucu için kalsın, görsel olarak gizle */

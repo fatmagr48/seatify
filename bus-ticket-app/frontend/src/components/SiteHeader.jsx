@@ -70,12 +70,14 @@ export default function SiteHeader() {
   }, [open]);
 
   const home = token ? (isAdmin ? '/admin' : '/trips') : '/';
+  // Tanıtım sayfasında sağ üstte her zaman iki kısa yol: kaydırmadan geçilebilsin
+  const onLanding = !token && location.pathname === '/';
 
   return (
     <>
       <a className="sf-skip-link" href="#sf-main">Skip to content</a>
 
-      <header className={`sf-header${open ? ' is-menu-open' : ''}`}>
+      <header className={`sf-header${open ? ' is-menu-open' : ''}${onLanding ? ' sf-header--landing' : ''}`}>
         <button
           ref={buttonRef}
           type="button"
@@ -95,6 +97,11 @@ export default function SiteHeader() {
         <div className="sf-header__meta">
           {token ? (
             <span className="sf-header__meta-text">{isAdmin ? 'Admin' : 'Passenger'}</span>
+          ) : onLanding ? (
+            <span className="sf-header__actions">
+              <Link to="/login">Sign in</Link>
+              <Link to="/trips" className="sf-header__cta">Find a trip</Link>
+            </span>
           ) : (
             location.pathname !== '/login' && <Link to="/login">Sign in</Link>
           )}

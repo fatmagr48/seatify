@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
 import SiteHeader from './components/SiteHeader';
 import IntroLoader from './components/IntroLoader';
 import { shouldShowIntro } from './components/introState';
-import Landing from './pages/Landing';
+// Tanıtım sayfası (GSAP dahil) ayrı bir parça olarak yalnızca "/" açılınca yüklenir
+const Landing = lazy(() => import('./pages/Landing'));
 import Login from './pages/Login';
 import AdminLogin from './pages/AdminLogin';
 import Register from './pages/Register';
@@ -26,6 +27,18 @@ function PrivateRoute({ children, reqAdmin = false }) {
   }
   
   return children;
+}
+
+// "/": giriş yapmış kullanıcı doğrudan sefer aramaya gider, diğerleri tanıtımı görür
+function HomeRoute() {
+  if (localStorage.getItem('token')) {
+    return <Navigate to="/trips" replace />;
+  }
+  return (
+    <Suspense fallback={null}>
+      <Landing />
+    </Suspense>
+  );
 }
 
 // introPhase: 'active' (yükleme ekranı sayıyor) -> 'leaving' (yukarı kayıyor) -> 'done'
@@ -57,7 +70,7 @@ function App() {
       <BrowserRouter>
         <Layout introPhase={introPhase}>
           <Routes>
-            <Route path="/" element={<Landing />} />
+            <Route path="/" element={<HomeRoute />} />
             <Route path="/login" element={<Login />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/register" element={<Register />} />

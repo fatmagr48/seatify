@@ -1,60 +1,317 @@
-/* Karşılama sayfası. Renkler ve fontlar seatify.css değişkenlerinden gelir. */
-.sf-landing {
-  min-height: calc(100vh - var(--sf-header-h));
-  min-height: calc(100dvh - var(--sf-header-h));
-  display: grid;
-  grid-template-rows: 1fr auto;
-  padding: 0 var(--sf-pad-x) var(--sf-gutter);
+/* Tanıtım sayfası ("/"): kaydırdıkça akan yolculuk.
+   Renkler seatify.css değişkenlerinden ve aşağıdaki sahneye özel tonlardan gelir.
+   GÖLGE YALNIZCA BU SAYFADA: otobüsün altındaki yumuşak zemin gölgesi.
+   Canlandırılan özellikler yalnızca transform ve opacity (journeyMotion.js). */
+
+.sf-journey {
+  /* sahneye özel tonlar: otobüs görselinin turkuaz/nane ailesinden */
+  --hill-far: #C7E7EB;
+  --hill-mid: #CBEBDB;
+  --hill-near: #B2DFCA;
+  --ground: #D6EFE3;
+  --road: #ECE7D8;
+  --road-edge: #FFFFFF;
+  --cloud: #FFFFFF;
+
+  /* 3D ölçüleri birlikte ayarlı: yol 2400px uzunlukta, perspektif 700px.
+     Yolun uzak ucu kaybolma noktası + (alt kenar - kaybolma noktası) * 700 / (700 + 2400)
+     yüksekliğine düşer; --vanish 27.5% iken bu tam --horizon (44%) olur. Yol uzarsa
+     yazılımla çizimde kare kaçırır (2400px'te 1366x768'de takılma yok, ölçüldü). */
+  --horizon: 44%;
+  --vanish: 27.5%;
+  --persp: 700px;
+  --road-len: 2400px;
+  --road-w: 36vw;
+  --bus-w: min(60vw, calc((100svh - var(--sf-header-h) - 14rem) * 1.32), 780px);
+  position: relative;
 }
-.sf-landing__hero {
-  align-self: center;
-  padding: clamp(2rem, 6vh, 4rem) 0;
+
+/* ── Yapışkan sahne (hareketli mod) ─────────────────────── */
+.sf-stage {
+  position: sticky;
+  top: var(--sf-header-h);
+  height: calc(100svh - var(--sf-header-h));
+  overflow: hidden;
+  perspective: var(--persp);
+  perspective-origin: 50% var(--vanish);
 }
-.sf-landing__title {
+/* Sahne metinleri yapışkan sahnenin üstünden normal akışta kayar */
+.sf-scenes {
+  position: relative;
+  margin-top: calc(-1 * (100svh - var(--sf-header-h)));
+  pointer-events: none;
+}
+.sf-journey[data-mode='motion'] .sf-scene {
+  height: var(--scene-h);
+  /* metin, sahnesinin son 35vh'sinde serbest kalıp yukarı kayar: iki sahnenin metni arka arkaya gelmez */
+  padding-bottom: 35vh;
+}
+.sf-scene__copy {
+  position: sticky;
+  top: calc(var(--sf-header-h) + clamp(1.5rem, 5vh, 3rem));
+  max-width: calc(26rem + 2 * var(--sf-pad-x));
+  padding: 0 var(--sf-pad-x);
+  pointer-events: auto;
+}
+.sf-scene__copy--center {
+  max-width: none;
+  text-align: center;
+}
+.sf-scene__title {
+  margin-top: 0.5rem;
   font-size: var(--sf-fs-title);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--sf-ink);
 }
-/* Sayfadaki tek renkli detay (vurgu mavisi) */
-.sf-landing__dot {
-  display: inline-block;
-  width: clamp(0.5rem, 0.045em, 0.875rem);
-  height: clamp(0.5rem, 0.045em, 0.875rem);
-  margin-left: 0.06em;
-  border-radius: 50%;
-  background: var(--sf-accent);
-}
-.sf-landing__slogan {
-  margin-top: clamp(1.25rem, 3vh, 2rem);
+.sf-scene__text {
+  margin-top: 0.6rem;
   font-size: var(--sf-fs-body);
-  color: var(--sf-muted);
+  color: var(--sf-muted); /* açık mavi / açık nane zeminde >= 5.0:1 */
 }
-.sf-landing__actions {
+
+/* ── Gökyüzü: üç renk üst üste, geçiş opaklıkla ─────────── */
+.sf-sky {
+  position: absolute;
+  inset: 0;
+}
+.sf-sky--blue { background: var(--sf-blue-soft); }
+.sf-sky--mint { background: var(--sf-mint-soft); }
+.sf-sky--cream { background: var(--sf-cream); }
+.sf-stage .sf-sky--mint,
+.sf-stage .sf-sky--cream {
+  opacity: 0;
+}
+
+/* ── Bulutlar ───────────────────────────────────────────── */
+.sf-clouds {
+  position: absolute;
+  inset: 0;
+}
+.sf-cloud {
+  position: absolute;
+  min-width: 5rem;
+}
+.sf-cloud svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--cloud);
+}
+.sf-cloud[data-depth='far'] {
+  opacity: 0.75;
+}
+
+/* ── Tepeler ────────────────────────────────────────────── */
+.sf-hills {
+  position: absolute;
+  inset: 0;
+}
+.sf-hill {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+}
+.sf-hill--far {
+  bottom: calc(100% - var(--horizon));
+  height: 9%;
+  fill: var(--hill-far);
+}
+.sf-hill--mid {
+  bottom: -2%;
+  height: 60%;
+  fill: var(--hill-mid);
+}
+.sf-hill--near {
+  bottom: -2%;
+  height: 32%;
+  fill: var(--hill-near);
+}
+
+/* ── Kara, yol ve tabelalar (3D) ────────────────────────── */
+.sf-land {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.sf-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  background: var(--ground);
+}
+/* Yol: sahnenin altından başlayıp ufka uzanan, yere yatırılmış uzun bir şerit */
+.sf-road {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--road-w);
+  height: var(--road-len);
+  margin-left: calc(var(--road-w) / -2);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background: var(--road);
+  border-left: 8px solid var(--road-edge);
+  border-right: 8px solid var(--road-edge);
+  overflow: hidden;
+}
+.sf-stage .sf-road {
+  opacity: 0;
+}
+/* Orta şerit: 130px çizgi + 130px boşluk (journeyMotion.js DASH = 260) */
+.sf-road__dashes {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+  display: flex;
+  flex-direction: column;
+  gap: 130px;
+}
+.sf-road__dashes i {
+  flex: none;
+  height: 130px;
+  background: var(--road-edge);
+}
+.sf-sign {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 10rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(0, 0, var(--z, -1200px));
+  transform-origin: 50% 100%;
+}
+.sf-stage .sf-sign {
+  opacity: 0;
+}
+.sf-sign[data-side='left'] {
+  margin-left: calc(var(--road-w) / -2 - 3rem - 10rem);
+  rotate: y 24deg;
+}
+.sf-sign[data-side='right'] {
+  margin-left: calc(var(--road-w) / 2 + 3rem);
+  rotate: y -24deg;
+}
+.sf-sign__board {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--sf-cream);
+  border: 2px solid var(--sf-ink);
+  border-radius: var(--sf-radius);
+  color: var(--sf-ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sf-sign__arrow {
+  font-weight: 400;
+}
+.sf-sign__pole {
+  width: 6px;
+  height: 5.5rem;
+  background: var(--sf-ink);
+}
+
+/* ── Otobüs ve yumuşak zemin gölgesi ────────────────────── */
+.sf-lbus {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 5.5rem);
+  width: var(--bus-w);
+  translate: -50% -50%;
+  will-change: transform;
+}
+.sf-lbus__body {
+  position: relative;
+  transform-origin: 50% 90%;
+}
+.sf-lbus__body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.sf-lbus__shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 14%;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.2);
+  filter: blur(16px);
+  opacity: 0.55;
+}
+
+/* ── Alt bilgi ──────────────────────────────────────────── */
+.sf-landing__foot {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem 2.5rem;
-  margin-top: clamp(2rem, 6vh, 3.5rem);
-}
-.sf-landing__actions .sf-button {
-  min-width: min(22rem, 100%);
-}
-.sf-landing__foot {
+  gap: 0.5rem 0.75rem;
+  padding: 1.25rem var(--sf-pad-x);
   border-top: 1px solid var(--sf-rule);
-  padding-top: 1.1rem;
+  background: var(--sf-bg);
   font-size: var(--sf-fs-body);
   color: var(--sf-muted);
 }
-.sf-landing__foot .sf-link {
-  margin-left: 0.35rem;
+
+/* ── Sabit mod (hareketi azalt): sahneler alt alta, her biri kendi çiziminde ── */
+.sf-journey[data-mode='static'] .sf-scene {
+  padding-top: clamp(2rem, 6vh, 3.5rem);
+}
+.sf-journey[data-mode='static'] .sf-scene__copy {
+  position: static;
+}
+.sf-art {
+  position: relative;
+  height: clamp(340px, 62svh, 620px);
+  margin-top: 1.5rem;
+  overflow: hidden;
+  perspective: var(--persp);
+  perspective-origin: 50% var(--vanish);
+}
+.sf-art .sf-lbus {
+  top: 54%;
+  width: min(var(--bus-w), 82%);
+}
+.sf-art--road .sf-lbus {
+  top: 80%;
+  scale: 0.5;
 }
 
+/* ── Mobil: daha az katman, daha dar sahne ──────────────── */
 @media (max-width: 760px) {
-  .sf-landing__actions {
-    flex-direction: column;
-    align-items: stretch;
+  .sf-journey {
+    --road-w: 74vw;
+    --bus-w: min(88vw, calc((100svh - var(--sf-header-h) - 14rem) * 1.32));
   }
-  .sf-landing__actions .sf-link {
-    align-self: flex-start;
+  .sf-journey .is-extra {
+    display: none;
+  }
+  .sf-sign {
+    width: 7rem;
+  }
+  .sf-sign[data-side='left'] {
+    margin-left: calc(var(--road-w) / -2 - 1.5rem - 7rem);
+  }
+  .sf-sign[data-side='right'] {
+    margin-left: calc(var(--road-w) / 2 + 1.5rem);
+  }
+  .sf-sign__board {
+    font-size: 1rem;
+  }
+  .sf-art--road .sf-lbus {
+    scale: 0.62;
   }
 }
