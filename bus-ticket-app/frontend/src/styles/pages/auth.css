@@ -34,3 +34,189 @@
     padding-top: 2.5rem;
   }
 }
+
+/* ── Giriş sayfası (tasarım v2) ───────────────────────────
+   Ortada form kartı; arkasında balon otobüs (components/LoginBus.jsx).
+   Kart düz zemin rengi + ince çizgi: otobüs hiçbir zaman yazının altına girmez.
+   Otobüs görseli 420x334 px kaynaktan geliyor; netlik kaybı olmasın diye
+   en fazla 420px genişlikte gösterilir (--bus-w). */
+.sf-login {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+  padding: 3.5rem var(--sf-pad-x);
+  overflow: hidden;
+}
+.sf-login__stage {
+  --bus-w: 420px;
+  --bus-h: calc(var(--bus-w) * 334 / 420);
+  position: relative;
+  width: var(--bus-w);
+  max-width: 100%;
+}
+.sf-login__card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem;
+  width: 20rem;
+  max-width: 100%;
+  /* otobüsün tavanı, "BUS" yazısı ve ön camı kartın üstünde kalsın */
+  margin: calc(var(--bus-h) * 0.42) auto 0;
+  padding: 1.5rem;
+  background: var(--sf-bg);
+  border: 1px solid var(--sf-rule);
+  border-radius: var(--sf-radius);
+}
+.sf-login__head .sf-eyebrow {
+  margin-bottom: 0.5rem;
+}
+.sf-login__links {
+  font-size: var(--sf-fs-label);
+}
+
+/* Köşe detayları */
+.sf-login__corner {
+  position: absolute;
+  margin: 0;
+  font-size: var(--sf-fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.sf-login__corner--tl { top: 1.25rem; left: var(--sf-pad-x); }
+.sf-login__corner--tr { top: 1.25rem; right: var(--sf-pad-x); }
+.sf-login__corner--bl { bottom: 1.25rem; left: var(--sf-pad-x); }
+.sf-login__corner--br { bottom: 1.25rem; right: var(--sf-pad-x); white-space: pre; }
+.sf-login__plates {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+}
+.sf-login__plates b {
+  font-weight: 600;
+  color: var(--sf-ink);
+  margin-right: 0.2em;
+}
+
+/* ── Balon otobüs ──────────────────────────────────────── */
+.sf-bus {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  width: var(--bus-w);
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+.sf-bus__float {
+  animation: sf-bus-float 6s ease-in-out infinite alternate;
+}
+.sf-bus__tilt {
+  position: relative;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.sf-bus__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Cam parlaması: yalnızca otobüsün dolu piksellerinde görünür (alfa maskesi) */
+.sf-bus__glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: url('/images/bus.webp');
+  mask-image: url('/images/bus.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.sf-bus__glare {
+  position: absolute;
+  left: var(--gx, 30%);
+  top: var(--gy, 30%);
+  width: 55%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  filter: blur(28px);
+}
+/* Yerdeki yumuşak gölge: otobüs yükselince küçülür ve açılır */
+.sf-bus__shadow {
+  position: absolute;
+  left: 14%;
+  width: 72%;
+  top: calc(var(--bus-h) - 1.25rem);
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgba(17, 17, 17, 0.12);
+  filter: blur(10px);
+  animation: sf-bus-shadow 6s ease-in-out infinite alternate;
+}
+@keyframes sf-bus-float {
+  from { transform: translateY(6px); }
+  to { transform: translateY(-12px); }
+}
+@keyframes sf-bus-shadow {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(0.8); opacity: 0.55; }
+}
+/* Sekme gizliyken dur */
+.sf-bus[data-paused='true'] .sf-bus__float,
+.sf-bus[data-paused='true'] .sf-bus__shadow {
+  animation-play-state: paused;
+}
+/* Hareket kapalı (mobil, dokunmatik, hareketi azalt): sabit otobüs, parlama yok */
+.sf-bus[data-motion='off'] .sf-bus__float,
+.sf-bus[data-motion='off'] .sf-bus__shadow {
+  animation: none;
+}
+.sf-bus[data-motion='off'] .sf-bus__tilt {
+  transform: none;
+}
+.sf-bus[data-motion='off'] .sf-bus__glass {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sf-login {
+    place-items: start center;
+    padding-top: 3.25rem;
+  }
+  .sf-login__stage {
+    --bus-w: min(84vw, 420px);
+    width: 100%;
+  }
+  .sf-login__card {
+    width: 100%;
+    padding: 1.25rem;
+  }
+  .sf-login__corner--tl,
+  .sf-login__corner--bl,
+  .sf-login__corner--br {
+    display: none;
+  }
+  .sf-login__corner--tr {
+    left: var(--sf-pad-x);
+    right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-bus__float,
+  .sf-bus__shadow {
+    animation: none;
+  }
+}
+
+/* Kart içinde bağlantı satırları: etiket tek satırda kalsın */
+.sf-login__links .sf-info__row {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: baseline;
+}
