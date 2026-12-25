@@ -12,61 +12,6 @@
   margin: 0;
 }
 
-/* ── Giriş / kayıt düzeni ─────────────────────────────── */
-.sf-auth {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: clamp(2.5rem, 7vw, 8rem);
-  align-items: end;
-  min-height: calc(100vh - var(--sf-header-h));
-  min-height: calc(100dvh - var(--sf-header-h));
-  padding: clamp(2.5rem, 8vh, 6rem) var(--sf-gutter) var(--sf-gutter);
-}
-.sf-auth__intro .sf-display {
-  margin-bottom: clamp(2rem, 6vh, 4rem);
-}
-.sf-auth__lede {
-  max-width: 26rem;
-  color: var(--sf-muted);
-  margin: 0 0 2rem;
-}
-.sf-auth__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-.sf-auth__actions {
-  margin-top: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.sf-auth__actions .sf-button {
-  width: 100%;
-}
-.sf-auth .sf-field {
-  display: grid;
-  grid-template-columns: minmax(7rem, 1fr) 2fr;
-  align-items: end;
-  gap: 1rem;
-  padding: 1.1rem 0 0;
-}
-.sf-auth .sf-field label {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sf-muted);
-  padding-bottom: 0.75rem;
-}
-.sf-auth .sf-field:focus-within label {
-  color: var(--sf-ink);
-}
-@media (max-width: 760px) {
-  .sf-auth { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 2.5rem; padding-top: 2.5rem; }
-  .sf-auth .sf-field { grid-template-columns: 1fr; gap: 0; }
-  .sf-auth .sf-field label { padding-bottom: 0; }
-}
-
 /* ── Tablo ────────────────────────────────────────────── */
 .sf-table-wrap {
   overflow-x: auto;

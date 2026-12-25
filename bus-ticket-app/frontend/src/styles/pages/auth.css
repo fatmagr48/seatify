@@ -1,0 +1,36 @@
+/* Giriş, kayıt ve yönetici girişi: solda başlık ve bağlantılar, sağda form */
+.sf-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 7vw, 8rem);
+  align-items: end;
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+  padding: clamp(2.5rem, 8vh, 6rem) var(--sf-pad-x) var(--sf-gutter);
+}
+.sf-auth__intro .sf-display {
+  margin-bottom: clamp(2rem, 6vh, 4rem);
+}
+.sf-auth__lede {
+  max-width: 26rem;
+  color: var(--sf-muted);
+  margin-bottom: 2rem;
+}
+.sf-auth__panel {
+  display: grid;
+  gap: 1.75rem;
+}
+.sf-auth__actions {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .sf-auth {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+}

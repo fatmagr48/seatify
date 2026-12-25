@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { toMessage } from '../utils/messages';
+import { Alert, Button, Input, TextLink } from '../components/ui';
+import '../styles/pages/auth.css';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -14,81 +16,69 @@ export default function AdminLogin() {
     try {
       const res = await api.post('/login', { email, password });
       if (!res.data.is_admin) {
-        setError('Bu hesabın yönetici yetkisi yok.');
+        setError('Unauthorized: Admin access required');
         return;
       }
       localStorage.setItem('token', res.data.access_token);
       localStorage.setItem('is_admin', 'true');
       navigate('/admin');
     } catch (err) {
-      setError(toMessage(err.response?.data?.detail, 'Giriş yapılamadı.'));
+      setError(toMessage(err.response?.data?.detail, 'Login failed'));
     }
   };
 
   const hasError = Boolean(error);
+  const errorProps = {
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': hasError ? 'admin-login-error' : undefined,
+  };
 
   return (
     <div className="sf-auth">
       <section className="sf-auth__intro" aria-labelledby="admin-login-title">
-        <p className="sf-eyebrow">Yönetim</p>
+        <p className="sf-eyebrow">Admin</p>
         <h1 id="admin-login-title" className="sf-display">
-          Yönetici<br /><em>girişi.</em>
+          Admin<br /><em>portal.</em>
         </h1>
         <p className="sf-auth__lede">
-          Rezervasyon kayıtları, elle koltuk ayırma ve canlı olay akışı.
+          Sign in to manage the Seatify network: bookings, manual reservations and the live event feed.
         </p>
         <dl className="sf-info">
           <div className="sf-info__row">
-            <dt>Yolcu musun</dt>
-            <dd><Link to="/login" className="sf-link">Yolcu girişi</Link></dd>
+            <dt>Passenger</dt>
+            <dd><TextLink to="/login">Passenger sign in</TextLink></dd>
           </div>
         </dl>
       </section>
 
-      <section className="sf-auth__panel" aria-label="Yönetici giriş formu">
-        {hasError && (
-          <div className="sf-alert" role="alert" id="admin-login-error">
-            <span className="sf-alert__label">Hata</span>
-            <p>{error}</p>
-          </div>
-        )}
+      <section className="sf-auth__panel" aria-label="Admin sign in form">
+        {hasError && <Alert id="admin-login-error">{error}</Alert>}
 
         <form className="sf-form" onSubmit={handleLogin}>
-          <div className="sf-field">
-            <label htmlFor="admin-email">E-posta</label>
-            <input
-              id="admin-email"
-              className="sf-input"
-              type="email"
-              autoComplete="username"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={hasError || undefined}
-              aria-describedby={hasError ? 'admin-login-error' : undefined}
-              required
-            />
-          </div>
-          <div className="sf-field">
-            <label htmlFor="admin-password">Şifre</label>
-            <input
-              id="admin-password"
-              className="sf-input"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={hasError || undefined}
-              aria-describedby={hasError ? 'admin-login-error' : undefined}
-              required
-            />
-          </div>
+          <Input
+            id="admin-email"
+            label="Admin email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            {...errorProps}
+          />
+          <Input
+            id="admin-password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            {...errorProps}
+          />
 
           <div className="sf-auth__actions">
-            <button type="submit" className="sf-button">
-              <span>Yönetici olarak giriş yap</span>
-              <span className="sf-button__arrow" aria-hidden="true">→</span>
-            </button>
+            <Button type="submit" block>Sign in as admin</Button>
           </div>
         </form>
       </section>
