@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Button, TextLink } from '../components/ui';
+import '../styles/pages/landing.css';
 
 // Yönlendirmeler eski sayfayla aynı: /login, /admin-login, /register
 export default function Landing() {
@@ -10,23 +11,18 @@ export default function Landing() {
         </h1>
 
         <p className="sf-landing__slogan sf-reveal" style={{ '--sf-i': 1 }}>
-          Koltuğun senin, yolculuk senin.
+          Your seat, your journey.
         </p>
 
         <div className="sf-landing__actions sf-reveal" style={{ '--sf-i': 2 }}>
-          <Link to="/login" className="sf-button">
-            <span>Yolcu olarak giriş yap</span>
-            <span className="sf-button__arrow" aria-hidden="true">→</span>
-          </Link>
-          <Link to="/admin-login" className="sf-link">
-            Yönetici olarak giriş yap
-          </Link>
+          <Button to="/login">Sign in as a passenger</Button>
+          <TextLink to="/admin-login">Sign in as an admin</TextLink>
         </div>
       </section>
 
       <p className="sf-landing__foot sf-reveal" style={{ '--sf-i': 3 }}>
-        Yeni misin?
-        <Link to="/register" className="sf-link">Hesap oluştur</Link>
+        New here?
+        <TextLink to="/register">Create an account</TextLink>
       </p>
     </div>
   );

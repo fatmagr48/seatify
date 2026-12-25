@@ -1,0 +1,61 @@
+/* Karşılama sayfası. Renkler ve fontlar seatify.css değişkenlerinden gelir. */
+.sf-landing {
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 0 var(--sf-pad-x) var(--sf-gutter);
+}
+.sf-landing__hero {
+  align-self: center;
+  padding: clamp(2rem, 6vh, 4rem) 0;
+}
+.sf-landing__title {
+  font-size: clamp(5.5rem, 23vw, 21rem);
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  margin-left: -0.05em;
+}
+/* Sayfadaki tek kırmızı detay; başlıkla büyümez */
+.sf-landing__dot {
+  display: inline-block;
+  width: clamp(0.5rem, 0.045em, 0.875rem);
+  height: clamp(0.5rem, 0.045em, 0.875rem);
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: var(--sf-accent);
+}
+.sf-landing__slogan {
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  color: var(--sf-muted);
+}
+.sf-landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+.sf-landing__actions .sf-button {
+  min-width: min(22rem, 100%);
+}
+.sf-landing__foot {
+  border-top: 1px solid var(--sf-rule);
+  padding-top: 1.1rem;
+  font-size: 0.875rem;
+  color: var(--sf-muted);
+}
+.sf-landing__foot .sf-link {
+  margin-left: 0.35rem;
+}
+
+@media (max-width: 760px) {
+  .sf-landing__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sf-landing__actions .sf-link {
+    align-self: flex-start;
+  }
+}
