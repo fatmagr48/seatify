@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import { toMessage } from '../utils/messages';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -13,50 +14,84 @@ export default function AdminLogin() {
     try {
       const res = await api.post('/login', { email, password });
       if (!res.data.is_admin) {
-        setError('Unauthorized: Admin access required');
+        setError('Bu hesabın yönetici yetkisi yok.');
         return;
       }
       localStorage.setItem('token', res.data.access_token);
       localStorage.setItem('is_admin', 'true');
       navigate('/admin');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Login failed');
+      setError(toMessage(err.response?.data?.detail, 'Giriş yapılamadı.'));
     }
   };
 
+  const hasError = Boolean(error);
+
   return (
-    <div style={{ maxWidth: '450px', margin: '4rem auto' }} className="glass-panel">
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <img 
-          src="/logo.png" 
-          alt="Seatify Logo" 
-          style={{ height: '50px', width: 'auto', marginBottom: '1rem', filter: 'grayscale(1) brightness(0.2)' }} 
-        />
-        <h2 style={{ marginBottom: '0.3rem' }}>Admin Portal</h2>
-        <p style={{ color: 'var(--text-muted)' }}>Sign in to manage the Seatify network</p>
-      </div>
-      
-      {error && <div style={{ color: '#ef4444', marginBottom: '1rem', textAlign: 'center', padding: '0.5rem', background: '#fef2f2', borderRadius: '8px' }}>{error}</div>}
-      
-      <form onSubmit={handleLogin}>
-        <input
-          className="input-field"
-          type="email"
-          placeholder="Admin Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="input-field"
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit" className="btn btn-pill" style={{ width: '100%', marginTop: '1rem', background: '#222', color: 'white', boxShadow: 'none' }}>Authenticate</button>
-      </form>
+    <div className="sf-auth">
+      <section className="sf-auth__intro" aria-labelledby="admin-login-title">
+        <p className="sf-eyebrow">Yönetim</p>
+        <h1 id="admin-login-title" className="sf-display">
+          Yönetici<br /><em>girişi.</em>
+        </h1>
+        <p className="sf-auth__lede">
+          Rezervasyon kayıtları, elle koltuk ayırma ve canlı olay akışı.
+        </p>
+        <dl className="sf-info">
+          <div className="sf-info__row">
+            <dt>Yolcu musun</dt>
+            <dd><Link to="/login" className="sf-link">Yolcu girişi</Link></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="sf-auth__panel" aria-label="Yönetici giriş formu">
+        {hasError && (
+          <div className="sf-alert" role="alert" id="admin-login-error">
+            <span className="sf-alert__label">Hata</span>
+            <p>{error}</p>
+          </div>
+        )}
+
+        <form className="sf-form" onSubmit={handleLogin}>
+          <div className="sf-field">
+            <label htmlFor="admin-email">E-posta</label>
+            <input
+              id="admin-email"
+              className="sf-input"
+              type="email"
+              autoComplete="username"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'admin-login-error' : undefined}
+              required
+            />
+          </div>
+          <div className="sf-field">
+            <label htmlFor="admin-password">Şifre</label>
+            <input
+              id="admin-password"
+              className="sf-input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'admin-login-error' : undefined}
+              required
+            />
+          </div>
+
+          <div className="sf-auth__actions">
+            <button type="submit" className="sf-button">
+              <span>Yönetici olarak giriş yap</span>
+              <span className="sf-button__arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }

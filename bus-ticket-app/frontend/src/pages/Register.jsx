@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import { toMessage } from '../utils/messages';
 
 export default function Register() {
   const [email, setEmail] = useState('');
@@ -18,70 +19,86 @@ export default function Register() {
       navigate('/login');
     } catch (err) {
       console.error('Registration error details:', err.response?.data || err);
-      setError(err.response?.data?.detail || 'Registration failed. Please try again.');
+      setError(toMessage(err.response?.data?.detail, 'Hesap oluşturulamadı. Lütfen tekrar dene.'));
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div style={{ maxWidth: '440px', margin: '4rem auto' }}>
-      <div className="glass-panel">
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ fontSize: '2.2rem', marginBottom: '0.5rem' }}>🎟</div>
-          <h2 style={{ color: 'var(--primary)', marginBottom: '0.3rem' }}>Create Account</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Join Kütahyalılar Bus today</p>
-        </div>
+  const hasError = Boolean(error);
 
-        {error && (
-          <div style={{
-            color: '#be123c',
-            background: '#fff1f2',
-            border: '1px solid #fecdd3',
-            borderRadius: '8px',
-            padding: '0.7rem 1rem',
-            marginBottom: '1.2rem',
-            fontSize: '0.9rem',
-            textAlign: 'center',
-          }}>
-            {error}
+  return (
+    <div className="sf-auth">
+      <section className="sf-auth__intro" aria-labelledby="register-title">
+        <p className="sf-eyebrow">Yeni yolcu</p>
+        <h1 id="register-title" className="sf-display">
+          Hesap<br /><em>oluştur.</em>
+        </h1>
+        <p className="sf-auth__lede">
+          Bir e-posta ve şifre yeterli. Hesabını oluşturduktan sonra giriş sayfasına yönlendirilirsin.
+        </p>
+        <dl className="sf-info">
+          <div className="sf-info__row">
+            <dt>Hesabın var mı</dt>
+            <dd><Link to="/login" className="sf-link">Giriş yap</Link></dd>
+          </div>
+          <div className="sf-info__row">
+            <dt>Yönetici</dt>
+            <dd><Link to="/admin-login" className="sf-link">Yönetici girişi</Link></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="sf-auth__panel" aria-label="Kayıt formu">
+        {hasError && (
+          <div className="sf-alert" role="alert" id="register-error">
+            <span className="sf-alert__label">Hata</span>
+            <p>{error}</p>
           </div>
         )}
 
-        <form onSubmit={handleRegister}>
-          <input
-            className="input-field"
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            className="input-field"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button
-            type="submit"
-            className="btn btn-pill"
-            style={{ width: '100%', marginTop: '0.5rem', opacity: loading ? 0.7 : 1 }}
-            disabled={loading}
-          >
-            {loading ? 'Creating account…' : 'Create Account'}
-          </button>
-        </form>
+        <form className="sf-form" onSubmit={handleRegister} aria-busy={loading}>
+          <div className="sf-field">
+            <label htmlFor="register-email">E-posta</label>
+            <input
+              id="register-email"
+              className="sf-input"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="ad@ornek.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'register-error' : undefined}
+              required
+            />
+          </div>
+          <div className="sf-field">
+            <label htmlFor="register-password">Şifre</label>
+            <input
+              id="register-password"
+              className="sf-input"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={hasError || undefined}
+              aria-describedby={hasError ? 'register-error' : undefined}
+              required
+            />
+          </div>
 
-        <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Already have an account?{' '}
-          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>
-            Sign In
-          </Link>
-        </p>
-      </div>
+          <div className="sf-auth__actions">
+            <button type="submit" className="sf-button" disabled={loading}>
+              <span>{loading ? 'Hesap oluşturuluyor' : 'Hesap oluştur'}</span>
+              {loading
+                ? <span className="sf-busy" aria-hidden="true" />
+                : <span className="sf-button__arrow" aria-hidden="true">→</span>}
+            </button>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }

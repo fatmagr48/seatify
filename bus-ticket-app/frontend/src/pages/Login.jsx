@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import { toMessage } from '../utils/messages';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -20,7 +21,7 @@ export default function Login() {
       navigate(res.data.is_admin ? '/admin' : '/trips');
     } catch (err) {
       console.error('Login error details:', err.response?.data || err);
-      setError(err.response?.data?.detail || 'Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.');
+      setError(toMessage(err.response?.data?.detail, 'Giriş yapılamadı. Bilgilerini kontrol edip tekrar dene.'));
     } finally {
       setLoading(false);
     }
