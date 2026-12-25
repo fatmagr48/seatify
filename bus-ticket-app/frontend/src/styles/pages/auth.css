@@ -1,12 +1,25 @@
 /* Giriş, kayıt ve admin giriş: ortak yerleşim (components/AuthStage.jsx)
-   Masaüstü (>= 1024px): solda form (%38), sağda büyük otobüs (%62); ikisi üst üste binmez.
+   Masaüstü (>= 1024px): solda form (%38), sağda otobüs (%62); içerik en fazla 1200px ve ortada.
    Mobil ve tablet: üstte otobüs, altında form.
-   Otobüs görseli 1675x1332 px (oran 0.7952); bu boyutun üstünde gösterilmez. */
+   Otobüs görseli 1675x1332 px (oran 0.7952); bu boyutun üstünde gösterilmez.
+
+   OTOBÜS BOYUTU: yalnızca aşağıdaki --bus-width değişkeni (masaüstü) ve
+   dosyanın sonundaki mobil bloktaki --bus-width (mobil ve tablet).
+   Gölge, parlama ve perspektif bu değere göre kendiliğinden ölçeklenir. */
 
 .sf-login {
+  --bus-width: clamp(420px, 40vw, 620px);
   --bus-ratio: 0.7952;
   display: grid;
-  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  /* form (360px) + boşluk + otobüs: grup bütünüyle ortada, iki yandaki boşluk eşit.
+     Çok geniş ekranda birbirinden uzaklaşmasınlar: içerik en fazla 1200px. */
+  grid-template-columns: minmax(0, 360px) var(--bus-width);
+  column-gap: clamp(4rem, 8vw, 10rem);
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
   min-height: calc(100vh - var(--sf-header-h));
   min-height: calc(100dvh - var(--sf-header-h));
   /* eğim sırasında yatay kaydırma çubuğu çıkmasın */
@@ -17,13 +30,13 @@
 .sf-login__side {
   position: relative;
   display: grid;
-  place-items: center;
-  padding: 4rem clamp(1.5rem, 3vw, 3rem);
+  place-items: center start;
+  padding: 4rem 0;
 }
 .sf-login__brand {
   position: absolute;
   top: 1.25rem;
-  left: clamp(1.5rem, 3vw, 3rem);
+  left: 0;
   font-size: var(--sf-fs-label);
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -67,7 +80,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: 2.5rem clamp(1rem, 2vw, 2rem);
+  padding: 4rem 0;
 }
 
 /* Köşe detayları */
@@ -81,9 +94,9 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.sf-login__corner--bl { bottom: 1.25rem; left: clamp(1.5rem, 3vw, 3rem); }
-.sf-login__corner--tr { top: 1.25rem; right: var(--sf-gutter); }
-.sf-login__corner--br { bottom: 1.25rem; right: var(--sf-gutter); white-space: pre; }
+.sf-login__corner--bl { bottom: 1.25rem; left: 0; }
+.sf-login__corner--tr { top: 1.25rem; right: 0; }
+.sf-login__corner--br { bottom: 1.25rem; right: 0; white-space: pre; }
 .sf-login__plates {
   display: flex;
   gap: 1rem;
@@ -97,10 +110,8 @@
 
 /* ── Balon otobüs (components/LoginBus.jsx) ────────────── */
 .sf-bus {
-  /* ekranın ~%57'si; kısa ekranda dikeyde sığacak kadar küçülür */
-  --bus-w: min(57vw, 1100px, calc((100dvh - var(--sf-header-h) - 5rem) / var(--bus-ratio)));
   position: relative;
-  width: var(--bus-w);
+  width: var(--bus-width);
   pointer-events: none;
   user-select: none;
 }
@@ -112,7 +123,7 @@
 .sf-bus__tilt {
   position: relative;
   /* perspective otobüs boyutuna bağlı: büyük otobüste 6 derece kenarları fazla şişirmez */
-  transform: perspective(calc(var(--bus-w) * 2.5)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform: perspective(calc(var(--bus-width) * 2.5)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 .sf-bus__img {
   display: block;
@@ -139,23 +150,23 @@
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.7);
-  filter: blur(calc(var(--bus-w) * 0.05));
+  filter: blur(calc(var(--bus-width) * 0.05));
 }
 /* Yerdeki yumuşak gölge: otobüs yükselince küçülür ve açılır */
 .sf-bus__shadow {
   position: absolute;
-  left: 12%;
-  width: 76%;
+  left: 16%;
+  width: 68%;
   bottom: -1.5%;
-  aspect-ratio: 14 / 1;
+  aspect-ratio: 16 / 1;
   border-radius: 50%;
-  background: rgba(17, 17, 17, 0.12);
-  filter: blur(calc(var(--bus-w) * 0.015));
+  background: rgba(17, 17, 17, 0.1);
+  filter: blur(calc(var(--bus-width) * 0.012));
   animation: sf-bus-shadow 6s ease-in-out infinite alternate;
 }
 @keyframes sf-bus-float {
-  from { transform: translateY(0.6%); }
-  to { transform: translateY(-1.8%); }
+  from { transform: translateY(0.4%); }
+  to { transform: translateY(-1.2%); }
 }
 @keyframes sf-bus-shadow {
   from { transform: scale(1); opacity: 1; }
@@ -182,16 +193,16 @@
 @media (max-width: 1023.98px) {
   .sf-login {
     grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
     align-content: start;
   }
   .sf-login__visual {
     order: -1;
     padding: 3rem var(--sf-gutter) 0.5rem;
   }
-  .sf-bus {
-    /* ekranın %75'i, en fazla 420px; kısa ekranda e-posta, şifre ve
-       Sign in kaydırmadan görünsün diye yüksekliğe göre küçülür */
-    --bus-w: max(9rem, min(75vw, 420px, calc((100dvh - var(--sf-header-h) - 23rem) / var(--bus-ratio))));
+  .sf-login {
+    /* mobil ve tablet: ekranın %60'ı, en fazla 280px */
+    --bus-width: min(60vw, 280px);
   }
   .sf-login__side {
     place-items: start center;
@@ -204,6 +215,7 @@
   }
   .sf-login__corner--tr {
     top: 1rem;
+    right: var(--sf-gutter);
   }
 }
 @media (max-width: 759.98px) {
