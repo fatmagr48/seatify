@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { toMessage } from '../utils/messages';
 import { Alert, Button, Input, TextLink } from '../components/ui';
+import AuthStage from '../components/AuthStage';
 import '../styles/pages/auth.css';
 
 export default function Register() {
@@ -34,61 +35,47 @@ export default function Register() {
   };
 
   return (
-    <div className="sf-auth">
-      <section className="sf-auth__intro" aria-labelledby="register-title">
-        <p className="sf-eyebrow">New passenger</p>
-        <h1 id="register-title" className="sf-display">
-          Create an<br /><em>account.</em>
-        </h1>
-        <p className="sf-auth__lede">
-          An email address and a password is all it takes. You&apos;ll sign in right after.
-        </p>
-        <dl className="sf-info">
-          <div className="sf-info__row">
-            <dt>Have an account</dt>
-            <dd><TextLink to="/login">Sign in</TextLink></dd>
-          </div>
-          <div className="sf-info__row">
-            <dt>Admin</dt>
-            <dd><TextLink to="/admin-login">Admin sign in</TextLink></dd>
-          </div>
-        </dl>
-      </section>
+    <AuthStage
+      titleId="register-title"
+      eyebrow="New passenger"
+      title="Create an account."
+      note="An email address and a password is all it takes. You'll sign in right after."
+    >
+      {hasError && <Alert id="register-error">{error}</Alert>}
 
-      <section className="sf-auth__panel" aria-label="Create account form">
-        {hasError && <Alert id="register-error">{error}</Alert>}
+      <form className="sf-form" onSubmit={handleRegister} aria-busy={loading}>
+        <Input
+          id="register-email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          {...errorProps}
+        />
+        <Input
+          id="register-password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          {...errorProps}
+        />
 
-        <form className="sf-form" onSubmit={handleRegister} aria-busy={loading}>
-          <Input
-            id="register-email"
-            label="Email address"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            {...errorProps}
-          />
-          <Input
-            id="register-password"
-            label="Password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            {...errorProps}
-          />
+        <Button type="submit" block disabled={loading} busy={loading}>
+          {loading ? 'Creating account' : 'Create account'}
+        </Button>
+      </form>
 
-          <div className="sf-auth__actions">
-            <Button type="submit" block disabled={loading} busy={loading}>
-              {loading ? 'Creating account' : 'Create account'}
-            </Button>
-          </div>
-        </form>
-      </section>
-    </div>
+      <ul className="sf-login__links">
+        <li><span>Have an account</span><TextLink to="/login">Sign in</TextLink></li>
+        <li><span>Admin</span><TextLink to="/admin-login">Admin sign in</TextLink></li>
+      </ul>
+    </AuthStage>
   );
 }

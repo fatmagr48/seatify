@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { toMessage } from '../utils/messages';
 import { Alert, Button, Input, TextLink } from '../components/ui';
+import AuthStage from '../components/AuthStage';
 import '../styles/pages/auth.css';
 
 export default function AdminLogin() {
@@ -34,54 +35,43 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="sf-auth">
-      <section className="sf-auth__intro" aria-labelledby="admin-login-title">
-        <p className="sf-eyebrow">Admin</p>
-        <h1 id="admin-login-title" className="sf-display">
-          Admin<br /><em>portal.</em>
-        </h1>
-        <p className="sf-auth__lede">
-          Sign in to manage the Seatify network: bookings, manual reservations and the live event feed.
-        </p>
-        <dl className="sf-info">
-          <div className="sf-info__row">
-            <dt>Passenger</dt>
-            <dd><TextLink to="/login">Passenger sign in</TextLink></dd>
-          </div>
-        </dl>
-      </section>
+    <AuthStage
+      titleId="admin-login-title"
+      eyebrow="Admin"
+      title="Admin portal."
+      note="Sign in to manage the Seatify network: bookings, manual reservations and the live event feed."
+    >
+      {hasError && <Alert id="admin-login-error">{error}</Alert>}
 
-      <section className="sf-auth__panel" aria-label="Admin sign in form">
-        {hasError && <Alert id="admin-login-error">{error}</Alert>}
+      <form className="sf-form" onSubmit={handleLogin}>
+        <Input
+          id="admin-email"
+          label="Admin email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          {...errorProps}
+        />
+        <Input
+          id="admin-password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          {...errorProps}
+        />
 
-        <form className="sf-form" onSubmit={handleLogin}>
-          <Input
-            id="admin-email"
-            label="Admin email"
-            type="email"
-            autoComplete="username"
-            inputMode="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            {...errorProps}
-          />
-          <Input
-            id="admin-password"
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            {...errorProps}
-          />
+        <Button type="submit" block>Sign in as admin</Button>
+      </form>
 
-          <div className="sf-auth__actions">
-            <Button type="submit" block>Sign in as admin</Button>
-          </div>
-        </form>
-      </section>
-    </div>
+      <ul className="sf-login__links">
+        <li><span>Passenger</span><TextLink to="/login">Passenger sign in</TextLink></li>
+      </ul>
+    </AuthStage>
   );
 }

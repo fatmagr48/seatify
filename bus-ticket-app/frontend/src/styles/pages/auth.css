@@ -1,80 +1,73 @@
-/* Giriş, kayıt ve yönetici girişi: solda başlık ve bağlantılar, sağda form */
-.sf-auth {
+/* Giriş, kayıt ve admin giriş: ortak yerleşim (components/AuthStage.jsx)
+   Masaüstü (>= 1024px): solda form (%38), sağda büyük otobüs (%62); ikisi üst üste binmez.
+   Mobil ve tablet: üstte otobüs, altında form.
+   Otobüs görseli 1675x1332 px (oran 0.7952); bu boyutun üstünde gösterilmez. */
+
+.sf-login {
+  --bus-ratio: 0.7952;
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 7vw, 8rem);
-  align-items: end;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
   min-height: calc(100vh - var(--sf-header-h));
   min-height: calc(100dvh - var(--sf-header-h));
-  padding: clamp(2.5rem, 8vh, 6rem) var(--sf-pad-x) var(--sf-gutter);
-}
-.sf-auth__intro .sf-display {
-  margin-bottom: clamp(2rem, 6vh, 4rem);
-}
-.sf-auth__lede {
-  max-width: 26rem;
-  color: var(--sf-muted);
-  margin-bottom: 2rem;
-}
-.sf-auth__panel {
-  display: grid;
-  gap: 1.75rem;
-}
-.sf-auth__actions {
-  display: grid;
-  gap: 1rem;
-  margin-top: 0.75rem;
+  /* eğim sırasında yatay kaydırma çubuğu çıkmasın */
+  overflow-x: clip;
 }
 
-@media (max-width: 760px) {
-  .sf-auth {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 2.5rem;
-    padding-top: 2.5rem;
-  }
-}
-
-/* ── Giriş sayfası (tasarım v2) ───────────────────────────
-   Ortada form kartı; arkasında balon otobüs (components/LoginBus.jsx).
-   Kart düz zemin rengi + ince çizgi: otobüs hiçbir zaman yazının altına girmez.
-   Otobüs görseli 420x334 px kaynaktan geliyor; netlik kaybı olmasın diye
-   en fazla 420px genişlikte gösterilir (--bus-w). */
-.sf-login {
+/* ── Form sütunu ───────────────────────────────────────── */
+.sf-login__side {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: calc(100vh - var(--sf-header-h));
-  min-height: calc(100dvh - var(--sf-header-h));
-  padding: 3.5rem var(--sf-pad-x);
-  overflow: hidden;
+  padding: 4rem clamp(1.5rem, 3vw, 3rem);
 }
-.sf-login__stage {
-  --bus-w: 420px;
-  --bus-h: calc(var(--bus-w) * 334 / 420);
-  position: relative;
-  width: var(--bus-w);
-  max-width: 100%;
+.sf-login__brand {
+  position: absolute;
+  top: 1.25rem;
+  left: clamp(1.5rem, 3vw, 3rem);
+  font-size: var(--sf-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
-.sf-login__card {
-  position: relative;
-  z-index: 1;
+.sf-login__form {
   display: grid;
   gap: 1.25rem;
-  width: 20rem;
-  max-width: 100%;
-  /* otobüsün tavanı, "BUS" yazısı ve ön camı kartın üstünde kalsın */
-  margin: calc(var(--bus-h) * 0.42) auto 0;
-  padding: 1.5rem;
-  background: var(--sf-bg);
-  border: 1px solid var(--sf-rule);
-  border-radius: var(--sf-radius);
+  width: 100%;
+  max-width: 360px;
 }
 .sf-login__head .sf-eyebrow {
   margin-bottom: 0.5rem;
 }
+.sf-login__note {
+  margin-top: 0.5rem;
+}
+/* Alt bağlantılar: tek ince çizgi, satır aralarında çizgi yok */
 .sf-login__links {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sf-rule);
+  list-style: none;
   font-size: var(--sf-fs-label);
+}
+.sf-login__links li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.sf-login__links span {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+/* ── Otobüs sütunu ─────────────────────────────────────── */
+.sf-login__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2.5rem clamp(1rem, 2vw, 2rem);
 }
 
 /* Köşe detayları */
@@ -88,10 +81,9 @@
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
-.sf-login__corner--tl { top: 1.25rem; left: var(--sf-pad-x); }
-.sf-login__corner--tr { top: 1.25rem; right: var(--sf-pad-x); }
-.sf-login__corner--bl { bottom: 1.25rem; left: var(--sf-pad-x); }
-.sf-login__corner--br { bottom: 1.25rem; right: var(--sf-pad-x); white-space: pre; }
+.sf-login__corner--bl { bottom: 1.25rem; left: clamp(1.5rem, 3vw, 3rem); }
+.sf-login__corner--tr { top: 1.25rem; right: var(--sf-gutter); }
+.sf-login__corner--br { bottom: 1.25rem; right: var(--sf-gutter); white-space: pre; }
 .sf-login__plates {
   display: flex;
   gap: 1rem;
@@ -103,34 +95,36 @@
   margin-right: 0.2em;
 }
 
-/* ── Balon otobüs ──────────────────────────────────────── */
+/* ── Balon otobüs (components/LoginBus.jsx) ────────────── */
 .sf-bus {
-  position: absolute;
-  z-index: 0;
-  top: 0;
-  left: 50%;
+  /* ekranın ~%57'si; kısa ekranda dikeyde sığacak kadar küçülür */
+  --bus-w: min(57vw, 1100px, calc((100dvh - var(--sf-header-h) - 5rem) / var(--bus-ratio)));
+  position: relative;
   width: var(--bus-w);
-  transform: translateX(-50%);
   pointer-events: none;
   user-select: none;
 }
 .sf-bus__float {
+  position: relative;
+  z-index: 1;
   animation: sf-bus-float 6s ease-in-out infinite alternate;
 }
 .sf-bus__tilt {
   position: relative;
-  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* perspective otobüs boyutuna bağlı: büyük otobüste 6 derece kenarları fazla şişirmez */
+  transform: perspective(calc(var(--bus-w) * 2.5)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 .sf-bus__img {
   display: block;
   width: 100%;
   height: auto;
 }
-/* Cam parlaması: yalnızca otobüsün dolu piksellerinde görünür (alfa maskesi) */
+/* Cam parlaması: yalnızca otobüsün dolu piksellerinde (alfa maskesi), renkleri soldurmadan */
 .sf-bus__glass {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  mix-blend-mode: soft-light;
   -webkit-mask-image: url('/images/bus.webp');
   mask-image: url('/images/bus.webp');
   -webkit-mask-size: 100% 100%;
@@ -140,28 +134,28 @@
   position: absolute;
   left: var(--gx, 30%);
   top: var(--gy, 30%);
-  width: 55%;
+  width: 50%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  filter: blur(28px);
+  background: rgba(255, 255, 255, 0.7);
+  filter: blur(calc(var(--bus-w) * 0.05));
 }
 /* Yerdeki yumuşak gölge: otobüs yükselince küçülür ve açılır */
 .sf-bus__shadow {
   position: absolute;
-  left: 14%;
-  width: 72%;
-  top: calc(var(--bus-h) - 1.25rem);
-  height: 1.5rem;
+  left: 12%;
+  width: 76%;
+  bottom: -1.5%;
+  aspect-ratio: 14 / 1;
   border-radius: 50%;
   background: rgba(17, 17, 17, 0.12);
-  filter: blur(10px);
+  filter: blur(calc(var(--bus-w) * 0.015));
   animation: sf-bus-shadow 6s ease-in-out infinite alternate;
 }
 @keyframes sf-bus-float {
-  from { transform: translateY(6px); }
-  to { transform: translateY(-12px); }
+  from { transform: translateY(0.6%); }
+  to { transform: translateY(-1.8%); }
 }
 @keyframes sf-bus-shadow {
   from { transform: scale(1); opacity: 1; }
@@ -184,27 +178,46 @@
   display: none;
 }
 
-@media (max-width: 760px) {
+/* ── Mobil ve tablet (< 1024px): üstte otobüs, altında form ── */
+@media (max-width: 1023.98px) {
   .sf-login {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .sf-login__visual {
+    order: -1;
+    padding: 3rem var(--sf-gutter) 0.5rem;
+  }
+  .sf-bus {
+    /* ekranın %75'i, en fazla 420px; kısa ekranda e-posta, şifre ve
+       Sign in kaydırmadan görünsün diye yüksekliğe göre küçülür */
+    --bus-w: max(9rem, min(75vw, 420px, calc((100dvh - var(--sf-header-h) - 23rem) / var(--bus-ratio))));
+  }
+  .sf-login__side {
     place-items: start center;
-    padding-top: 3.25rem;
+    padding: 1rem var(--sf-gutter) 2.5rem;
   }
-  .sf-login__stage {
-    --bus-w: min(84vw, 420px);
-    width: 100%;
-  }
-  .sf-login__card {
-    width: 100%;
-    padding: 1.25rem;
-  }
-  .sf-login__corner--tl,
+  .sf-login__brand,
   .sf-login__corner--bl,
   .sf-login__corner--br {
     display: none;
   }
   .sf-login__corner--tr {
-    left: var(--sf-pad-x);
-    right: auto;
+    top: 1rem;
+  }
+}
+@media (max-width: 759.98px) {
+  .sf-login__visual {
+    padding-top: 1rem;
+  }
+  .sf-login__plates {
+    display: none;
+  }
+}
+/* Kısa telefon ekranı: açıklama cümlesi gizlenir ki buton kaydırmadan görünsün */
+@media (max-width: 759.98px) and (max-height: 740px) {
+  .sf-login__note {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -212,11 +225,4 @@
   .sf-bus__shadow {
     animation: none;
   }
-}
-
-/* Kart içinde bağlantı satırları: etiket tek satırda kalsın */
-.sf-login__links .sf-info__row {
-  grid-template-columns: auto auto;
-  justify-content: space-between;
-  align-items: baseline;
 }
