@@ -71,6 +71,8 @@ Thumbs.db
 # Project specific
 log.txt
 bus-ticket-app/scratch/
+# Tasarım kaynakları (ekran kayıtları, büyük dosyalar): repoya girmez
+bus-ticket-app/tasarim-kaynak/
 
 # Backups
 *.bak
