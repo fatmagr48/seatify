@@ -30,6 +30,7 @@ koltuk seçimi (`/trips/:id`), ödeme simülasyonu (`/payment`) ve canlı bilet 
     │   │   └── websocket/      # bağlantı yönetimi, Redis dinleyicisi
     │   ├── tests/              # pytest testleri (ayrı test veritabanında)
     │   ├── seed.py             # örnek veri (DİKKAT: tabloları siler)
+    │   ├── set_admin_password.py # admin şifresini gizli girişle değiştirir
     │   ├── clear_db.py         # tüm tabloları siler
     │   └── check_db.py         # tablo sayılarını yazdırır
     └── frontend/
@@ -54,11 +55,12 @@ koltuk seçimi (`/trips/:id`), ödeme simülasyonu (`/payment`) ve canlı bilet 
 ```bash
 git clone https://github.com/fatmagr48/seatify.git
 cd seatify
-cp .env.example .env      # sonra .env içindeki SECRET_KEY, ADMIN_EMAIL ve ADMIN_PASSWORD'ü doldurun
+cp .env.example .env      # sonra .env'i doldurun (aşağıdaki "Ortam değişkenleri" tablosu)
 docker compose up --build -d
 ```
 
-`SECRET_KEY` boşsa ya da 32 karakterden kısaysa backend başlamaz. Rastgele bir anahtar üretmek için:
+En az `SECRET_KEY` ve `POSTGRES_PASSWORD` dolu olmalı; ikisi de koda yazılı değildir. `SECRET_KEY` boşsa ya da
+32 karakterden kısaysa backend başlamaz. Rastgele değer üretmek için:
 `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
 
 ### Build sırasında "Could not resolve" hatası alırsanız
@@ -78,7 +80,8 @@ Veritabanının bulunduğu isimli `pgdata` volume'ü bundan etkilenmez.
 ## Örnek veri
 
 Backend açılışta 8 seferi, `.env`'de `ADMIN_EMAIL` ve `ADMIN_PASSWORD` varsa admin kullanıcısını da kendisi
-oluşturur (bu e-postayla hesap zaten varsa şifresine dokunmaz). Örnek rezervasyonlarla birlikte
+oluşturur (bu e-postayla hesap zaten varsa şifresine dokunmaz). İkisi de boşsa ve hiç admin yoksa varsayılan
+şifreyle hesap **açılmaz**, log'a bir uyarı yazılır. Örnek rezervasyonlarla birlikte
 dolu bir başlangıç isterseniz **boş bir veritabanında bir kez** çalıştırın:
 
 ```bash
@@ -87,24 +90,36 @@ docker compose run --rm backend python seed.py
 
 > ⚠️ `seed.py` önce **bütün tabloları siler**. Veri girdikten sonra çalıştırmayın.
 
+Örnek biletler `ornek-yolcu-xxxx@example.com` adlı uydurma bir hesaba yazılır; şifresi her çalıştırmada rastgele
+üretilir ve hiçbir yerde saklanmaz.
+
+### Admin şifresini değiştirmek / admin oluşturmak
+
+Şifreyi terminalde gizli olarak (ekranda görünmeden) girersiniz; dosyaya ya da komut geçmişine yazılmaz:
+
+```bash
+docker compose exec backend python set_admin_password.py
+```
+
 ## Ortam değişkenleri (.env)
 
 Gizli değerler kök klasördeki `.env` dosyasından okunur (`docker compose` bu dosyayı kendisi yükler).
 Örnek ve açıklamalar `.env.example` içinde. Alternatif `bus-ticket-app/docker-compose.yml` kullanılıyorsa
 `.env` dosyası `bus-ticket-app/` klasörüne konmalıdır.
 
-| Değişken | Kullanan | Nereden |
+| Değişken | Kullanan | Açıklama |
 |---|---|---|
-| `SECRET_KEY` | backend | `.env` (zorunlu, en az 32 karakter): JWT imza anahtarı |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | backend | `.env` (isteğe bağlı): ilk admin hesabı |
-| `CORS_ORIGINS` | backend | `.env`, varsayılan `http://localhost:5173` (virgülle birden fazla) |
-| `DATABASE_URL` | backend | compose: `postgresql+asyncpg://postgres:postgres@db:5432/busticket` |
-| `REDIS_URL` | backend | compose: `redis://redis:6379` |
-| `VITE_API_URL` | frontend | compose: `http://localhost:8000` |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | db | compose: `postgres` / `postgres` / `busticket` |
+| `SECRET_KEY` | backend | **Zorunlu**, en az 32 karakter: JWT imza anahtarı |
+| `POSTGRES_PASSWORD` | db, backend | **Zorunlu**: veritabanı şifresi. Yalnızca veritabanı volume'ü ilk oluşturulurken uygulanır; var olan veritabanının şifresini değiştirmez |
+| `POSTGRES_USER` / `POSTGRES_DB` | db, backend | Boşsa `postgres` / `busticket` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | backend | İsteğe bağlı: ilk admin hesabı |
+| `CORS_ORIGINS` | backend | Boşsa `http://localhost:5173` (virgülle birden fazla adres) |
 
-> ⚠️ Veritabanı şifresi compose dosyasında yazılı ve portlar bütün ağ arayüzlerine açık: bu kurulum
-> **yalnızca yerel geliştirme içindir**. Uygulamayı paylaşılan bir ağda açık bırakmayın.
+Compose bunlardan `DATABASE_URL`'i kendisi kurar; `REDIS_URL` (`redis://redis:6379`) ve `VITE_API_URL`
+(`http://localhost:8000`) gizli olmadığı için compose dosyasında yazılıdır.
+
+> ⚠️ Portlar bütün ağ arayüzlerine açık: bu kurulum **yalnızca yerel geliştirme içindir**.
+> Uygulamayı paylaşılan bir ağda açık bırakmayın.
 
 `.env`, `*.env` ve `*.bak` dosyaları `.gitignore` içinde; commit'e girmez.
 
@@ -137,13 +152,15 @@ Redis yayınları sahteyle değiştirilir; çalışan uygulamaya mesaj gitmez. T
 sonra testleri geçici bir container'da çalıştırın (pytest projeye ya da bilgisayarınıza kurulmaz):
 
 ```bash
-docker compose exec db createdb -U postgres busticket_test
+set -a; . ./.env; set +a          # POSTGRES_* değerlerini .env'den okur (ekrana yazmaz)
+docker compose exec db createdb -U "${POSTGRES_USER:-postgres}" busticket_test
 
 docker run --rm --network host -v "$PWD/bus-ticket-app/backend":/app -w /app \
-  -e TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/busticket_test \
+  -e TEST_DATABASE_URL="postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@localhost:5432/busticket_test" \
   bus-ticket-app-backend sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
 ```
 
+Testler kendi geçici hesaplarını rastgele e-posta ve şifreyle oluşturur; kodda sabit şifre yoktur.
 Kapsam: kayıt, giriş, yanlış şifre, süresi dolmuş ve bozulmuş token, giriş deneme sınırı, yolcunun admin
 uç noktalarına ve başkasının bilet bilgisine erişememesi, bilet alma, dolu koltuk, geçersiz TC ve aynı koltuğa
 aynı anda iki istek.

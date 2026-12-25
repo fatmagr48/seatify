@@ -1,7 +1,7 @@
 """
 Test ortamı.
 
-- AYRI test veritabanı: TEST_DATABASE_URL (varsayılan .../busticket_test). Adı "_test" ile
+- AYRI test veritabanı: TEST_DATABASE_URL (zorunlu, örn. .../busticket_test). Adı "_test" ile
   bitmeyen bir veritabanında çalışmayı reddeder; asıl veritabanına dokunulmaz.
 - Uygulama import edilmeden önce DATABASE_URL test veritabanına çevrilir.
 - Redis yayınları (koltuk güncellemesi, admin günlüğü) sahte bir kayıtçıyla değiştirilir:
@@ -10,16 +10,20 @@ Test ortamı.
   gereken kullanıcılar burada oluşturulur.
 """
 import os
+import secrets
 import uuid
 
 import pytest
 
-TEST_DB = os.getenv("TEST_DATABASE_URL", "postgresql+asyncpg://postgres:postgres@localhost:5433/busticket_test")
+TEST_DB = os.getenv("TEST_DATABASE_URL", "")
+if not TEST_DB:
+    raise RuntimeError("TEST_DATABASE_URL ortam değişkeni gerekli (README > Backend testleri).")
 if not TEST_DB.rsplit("/", 1)[-1].endswith("_test"):
-    raise RuntimeError(f"Testler yalnızca adı _test ile biten veritabanında çalışır: {TEST_DB}")
+    # adresi yazdırma: içinde şifre var
+    raise RuntimeError(f"Testler yalnızca adı _test ile biten veritabanında çalışır, verilen: {TEST_DB.rsplit('/', 1)[-1]}")
 os.environ["DATABASE_URL"] = TEST_DB
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:1")  # bağlanılmaz: yayınlar aşağıda sahte
-os.environ.setdefault("SECRET_KEY", __import__("secrets").token_urlsafe(48))  # testlere özel, her çalıştırmada yeni
+os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe(48))  # testlere özel, her çalıştırmada yeni
 
 import httpx  # noqa: E402
 from sqlalchemy import select  # noqa: E402
@@ -67,8 +71,14 @@ def unique_email(prefix="user"):
     return f"{prefix}-{uuid.uuid4().hex[:10]}@example.com"
 
 
-async def register_and_login(client, email=None, password="Passw0rd!"):
+def random_password():
+    """Her test hesabına çalıştırma anında üretilen rastgele şifre (kodda sabit şifre yok)."""
+    return secrets.token_urlsafe(16)
+
+
+async def register_and_login(client, email=None, password=None):
     email = email or unique_email()
+    password = password or random_password()
     r = await client.post("/register", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     r = await client.post("/login", json={"email": email, "password": password})
@@ -93,10 +103,11 @@ async def other_passenger(client):
 @pytest.fixture
 async def admin(client):
     email = unique_email("admin")
+    password = random_password()
     async with AsyncSessionLocal() as db:
-        db.add(User(email=email, password_hash=get_password_hash("AdminPass1!"), is_admin=True))
+        db.add(User(email=email, password_hash=get_password_hash(password), is_admin=True))
         await db.commit()
-    r = await client.post("/login", json={"email": email, "password": "AdminPass1!"})
+    r = await client.post("/login", json={"email": email, "password": password})
     assert r.status_code == 200
     return {"email": email, "token": r.json()["access_token"]}
 

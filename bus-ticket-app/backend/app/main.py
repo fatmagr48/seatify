@@ -34,6 +34,14 @@ async def startup_event():
                 db.add(User(email=admin_email, password_hash=get_password_hash(admin_password), is_admin=True))
                 await db.commit()
                 print(f"INFO:  Admin user created: {admin_email}")
+        else:
+            result = await db.execute(select(User).where(User.is_admin.is_(True)))
+            if not result.scalars().first():
+                # Varsayılan şifreyle hesap AÇILMAZ
+                print("WARNING: Hiç admin hesabı yok ve .env'de ADMIN_EMAIL / ADMIN_PASSWORD boş. "
+                      "Admin oluşturulmadı: yönetim paneline girilemez, simülasyon bilet eklemez. "
+                      "İkisini .env'e yazıp backend'i yeniden başlatın ya da "
+                      "'docker compose exec backend python set_admin_password.py' çalıştırın.")
 
         # Auto-Seed Trips if empty
         result = await db.execute(select(Trip))
