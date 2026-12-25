@@ -4,6 +4,9 @@ Kullanıcıların sefer arayıp 2+1 düzenli bir otobüste koltuk seçtiği ve b
 Koltuklar, başka biri satın aldığında WebSocket üzerinden anında güncellenir. Arka planda çalışan bir
 simülasyon da 10–20 saniyede bir rastgele koltuk satar.
 
+Sayfalar: kaydırdıkça ilerleyen tanıtım sayfası (`/`), giriş ve kayıt, sefer arama (`/trips`),
+koltuk seçimi (`/trips/:id`), ödeme simülasyonu (`/payment`) ve canlı bilet akışı olan yönetim paneli (`/admin`).
+
 | Katman | Teknoloji | Port |
 |---|---|---|
 | Frontend | React 19 + Vite | 5173 |
@@ -14,6 +17,7 @@ simülasyon da 10–20 saniyede bir rastgele koltuk satar.
 ```
 .
 ├── docker-compose.yml          # geliştirme için bunu kullanın
+├── .env.example                # .env için örnek (gizli değerler .env'de, repoya girmez)
 └── bus-ticket-app/
     ├── docker-compose.yml      # alternatif (farklı portlar: 5433, 6380)
     ├── backend/
@@ -24,6 +28,7 @@ simülasyon da 10–20 saniyede bir rastgele koltuk satar.
     │   │   ├── services/       # şifreleme, JWT, yetki kontrolü
     │   │   ├── simulation/     # arka planda otomatik koltuk satışı
     │   │   └── websocket/      # bağlantı yönetimi, Redis dinleyicisi
+    │   ├── tests/              # pytest testleri (ayrı test veritabanında)
     │   ├── seed.py             # örnek veri (DİKKAT: tabloları siler)
     │   ├── clear_db.py         # tüm tabloları siler
     │   └── check_db.py         # tablo sayılarını yazdırır
@@ -85,7 +90,8 @@ docker compose run --rm backend python seed.py
 ## Ortam değişkenleri (.env)
 
 Gizli değerler kök klasördeki `.env` dosyasından okunur (`docker compose` bu dosyayı kendisi yükler).
-Örnek ve açıklamalar `.env.example` içinde.
+Örnek ve açıklamalar `.env.example` içinde. Alternatif `bus-ticket-app/docker-compose.yml` kullanılıyorsa
+`.env` dosyası `bus-ticket-app/` klasörüne konmalıdır.
 
 | Değişken | Kullanan | Nereden |
 |---|---|---|
