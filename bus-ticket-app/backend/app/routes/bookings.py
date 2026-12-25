@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from ..database import get_db
 from ..models.booking import Booking
 from ..schemas.booking import BookingCreate, BookingResponse
@@ -78,7 +79,12 @@ async def book_seat(booking_in: BookingCreate, db: AsyncSession = Depends(get_db
         identity_number=booking_in.identity_number
     )
     db.add(new_booking)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Kontrol ile kayıt arasında başka bir istek aynı koltuğu aldı (_trip_seat_uc)
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Seat already reserved")
     await db.refresh(new_booking)
 
     # 5. Broadcast to WebSocket
