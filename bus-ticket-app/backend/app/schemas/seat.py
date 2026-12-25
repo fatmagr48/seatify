@@ -7,9 +7,9 @@ class SeatResponse(BaseModel):
     is_reserved: bool
     status: str # "reserved" or "empty"
     trip_id: int
-    user_id: Optional[int] = None
+    # Herkese açık uç nokta: yolcunun adı ve kullanıcı numarası bilerek yok.
+    # Cinsiyet, 2+1 yan koltuk kuralını göstermek için gerekli.
     gender: Optional[str] = None
-    first_name: Optional[str] = None # Added for requested response format
 
     class Config:
         from_attributes = True

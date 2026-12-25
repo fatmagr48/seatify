@@ -94,9 +94,7 @@ async def simulation_worker():
                     "type": "seat_update",
                     "seat_number": valid_seat,
                     "status": "reserved",
-                    "user_id": admin_user.id,
                     "gender": gender,
-                    "first_name": new_booking.first_name
                 })
                 print(f"INFO: [Simulation] Booked seat {valid_seat} for trip {trip.id}")
                 

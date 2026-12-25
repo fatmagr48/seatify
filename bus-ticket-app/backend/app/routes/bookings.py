@@ -86,9 +86,7 @@ async def book_seat(booking_in: BookingCreate, db: AsyncSession = Depends(get_db
         "type": "seat_update",
         "seat_number": booking_in.seat_number,
         "status": "reserved",
-        "user_id": current_user.id,
         "gender": booking_in.gender,
-        "first_name": booking_in.first_name
     })
 
     # 6. Send Kafka Event

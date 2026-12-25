@@ -55,8 +55,7 @@ export default function SeatSelection() {
           ...s,
           is_reserved: true,
           status: 'reserved',
-          gender: data.gender,
-          first_name: data.first_name || s.first_name
+          gender: data.gender
         } : s));
         setSelectedSeat(prev => (prev === data.seat_number ? null : prev));
       } else if (data.type === 'trip_reset') {
@@ -239,7 +238,7 @@ export default function SeatSelection() {
             {inspected?.is_reserved && (
               <div className="sf-info__row">
                 <dt>{inspected.seat_number}</dt>
-                <dd>{inspected.first_name}, {GENDER_LABEL[inspected.gender]?.toLowerCase()} passenger</dd>
+                <dd>Taken, {GENDER_LABEL[inspected.gender]?.toLowerCase()} passenger</dd>
               </div>
             )}
           </dl>
