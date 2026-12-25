@@ -30,8 +30,12 @@ simülasyon da 10–20 saniyede bir rastgele koltuk satar.
     └── frontend/
         └── src/
             ├── pages/          # sayfalar
-            ├── components/     # başlık, menü, yükleme ekranı
-            ├── styles/         # tasarım sistemi ve yerel fontlar
+            ├── components/     # başlık, menü, yükleme ekranı, koltuk haritası
+            │   └── ui/         # ortak Button, Input, Select, TextLink, Alert, ikonlar
+            ├── styles/
+            │   ├── seatify.css # renk/font değişkenleri (tek yer) ve ortak stiller
+            │   └── pages/      # sayfaya özel stiller
+            ├── utils/          # tarih, saat, fiyat ve şehir adı biçimlendirme
             └── services/api.js # backend istemcisi
 ```
 
@@ -136,7 +140,8 @@ Bilinen durum: ESLint 2 hata ve 1 uyarı veriyor (`react-hooks/set-state-in-effe
 
 - Yanlış şifreyle girişte hata mesajı görünmüyor: `services/api.js`, her 401 cevabında sayfayı `/login`'e yeniden yüklüyor.
 - Yönetim panelindeki canlı log, gerçek kullanıcı rezervasyonlarını göstermiyor: `messaging_utils.py` içindeki arka plan görevi bir değişkende saklanmadığı için Python tarafından siliniyor.
-- Frontend yeniden tasarım sürecinde: giriş sayfası ve ortak başlık/menü yeni tasarımda, diğer sayfalar henüz eski görünümde.
+- Arayüz İngilizcedir (`lang="en"`). Şehirler ekranda "İstanbul" ve "İzmir" yazılır; veritabanında ve aramada "Istanbul" ve "Izmir" olarak kalır.
+- Kullanıcının kendi biletlerini listeleyen bir sayfa yok: backend'de bunun için bir uç nokta bulunmuyor.
 - Yönetim paneli WebSocket'i (`/ws/admin`) kimlik doğrulaması istemiyor.
 
 ## Lisanslar
