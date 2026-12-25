@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
 import SiteHeader from './components/SiteHeader';
 import IntroLoader from './components/IntroLoader';
@@ -28,16 +28,18 @@ function PrivateRoute({ children, reqAdmin = false }) {
   return children;
 }
 
-// Yeni tasarıma geçmiş sayfalar tam genişlik kullanır; diğerleri eski kapsayıcıda kalır
-const REDESIGNED_PATHS = ['/login'];
-
-function Layout({ children, inert }) {
-  const { pathname } = useLocation();
-  const shellClass = REDESIGNED_PATHS.includes(pathname) ? 'sf-shell' : 'app-container';
+// introPhase: 'active' (yükleme ekranı sayıyor) -> 'leaving' (yukarı kayıyor) -> 'done'
+// Sayfa animasyonları 'leaving' anında başlar; böylece yükleme ekranından kesintisiz geçilir.
+function Layout({ children, introPhase }) {
   return (
-    <div inert={inert} style={{ display: 'contents' }}>
+    <div
+      className="sf-app"
+      data-intro={introPhase === 'active' ? 'active' : undefined}
+      inert={introPhase !== 'done'}
+      style={{ display: 'contents' }}
+    >
       <SiteHeader />
-      <main id="sf-main" className={shellClass} tabIndex={-1}>
+      <main id="sf-main" className="sf-shell" tabIndex={-1}>
         {children}
       </main>
     </div>
@@ -45,14 +47,15 @@ function Layout({ children, inert }) {
 }
 
 function App() {
-  const [showIntro, setShowIntro] = useState(shouldShowIntro);
-  const handleIntroDone = useCallback(() => setShowIntro(false), []);
+  const [introPhase, setIntroPhase] = useState(() => (shouldShowIntro() ? 'active' : 'done'));
+  const handleIntroLeave = useCallback(() => setIntroPhase('leaving'), []);
+  const handleIntroDone = useCallback(() => setIntroPhase('done'), []);
 
   return (
     <ToastProvider>
-      {showIntro && <IntroLoader onDone={handleIntroDone} />}
+      {introPhase !== 'done' && <IntroLoader onLeave={handleIntroLeave} onDone={handleIntroDone} />}
       <BrowserRouter>
-        <Layout inert={showIntro}>
+        <Layout introPhase={introPhase}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />

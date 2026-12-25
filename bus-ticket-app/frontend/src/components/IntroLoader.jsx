@@ -10,7 +10,7 @@ const STOPS = [25, 50, 75];
 // Yavaş başla, hızlan, yavaş bitir
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export default function IntroLoader({ onDone }) {
+export default function IntroLoader({ onLeave, onDone }) {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const doneRef = useRef(false);
@@ -36,6 +36,7 @@ export default function IntroLoader({ onDone }) {
         frame = requestAnimationFrame(tick);
       } else {
         setLeaving(true);
+        onLeave?.();
         exitTimer = setTimeout(finish, EXIT_MS);
       }
     };
@@ -49,7 +50,7 @@ export default function IntroLoader({ onDone }) {
       clearTimeout(exitTimer);
       clearTimeout(safetyTimer);
     };
-  }, [onDone]);
+  }, [onLeave, onDone]);
 
   const count = String(progress).padStart(2, '0');
 

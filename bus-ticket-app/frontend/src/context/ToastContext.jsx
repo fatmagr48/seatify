@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 
 const ToastContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useToast = () => useContext(ToastContext);
 
 export const ToastProvider = ({ children }) => {
@@ -24,23 +25,20 @@ export const ToastProvider = ({ children }) => {
     return (
         <ToastContext.Provider value={{ addToast }}>
             {children}
-            <div className="toast-container">
+            <ul className="sf-toasts" aria-live="polite" aria-relevant="additions">
                 {toasts.map((t) => (
-                    <div key={t.id} className={`toast ${t.type}`} onClick={() => removeToast(t.id)}>
-                        <span style={{ fontSize: '1.2rem' }}>
-                            {t.type === 'success' ? '✅' : '❌'}
-                        </span>
-                        <div style={{ flex: 1 }}>
-                            <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                                {t.type === 'success' ? 'Success' : 'Attention'}
-                            </div>
-                            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                                {t.message}
-                            </div>
+                    <li key={t.id} className={`sf-toast${t.type === 'error' ? ' sf-toast--error' : ''}`} role={t.type === 'error' ? 'alert' : 'status'}>
+                        <span className="sf-toast__mark" aria-hidden="true" />
+                        <div>
+                            <span className="sf-toast__label">{t.type === 'error' ? 'Hata' : 'Tamam'}</span>
+                            {t.message}
                         </div>
-                    </div>
+                        <button type="button" className="sf-toast__close" onClick={() => removeToast(t.id)} aria-label="Bildirimi kapat">
+                            <span aria-hidden="true">×</span>
+                        </button>
+                    </li>
                 ))}
-            </div>
+            </ul>
         </ToastContext.Provider>
     );
 };
