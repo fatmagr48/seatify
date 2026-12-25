@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { formatPrice, toMessage } from '../utils/messages';
+
+const GENDER_LABEL = { female: 'Kadın', male: 'Erkek' };
 
 export default function PaymentPage() {
   const location = useLocation();
@@ -29,16 +32,16 @@ export default function PaymentPage() {
 
   const validatePayment = () => {
     const { card_number, expiry, cvv } = cardInfo;
-    if (!/^\d{16}$/.test(card_number.replace(/\s/g, ''))) return "Card number must be exactly 16 digits.";
-    if (!/^\d{3}$/.test(cvv)) return "CVV must be 3 digits.";
+    if (!/^\d{16}$/.test(card_number.replace(/\s/g, ''))) return "Kart numarası 16 haneli olmalı.";
+    if (!/^\d{3}$/.test(cvv)) return "CVV 3 haneli olmalı.";
     const expiryMatch = expiry.match(/^(\d{2})\/(\d{2})$/);
-    if (!expiryMatch) return "Expiry must be in MM/YY format.";
+    if (!expiryMatch) return "Son kullanma tarihi AA/YY biçiminde olmalı.";
     const month = parseInt(expiryMatch[1]);
     const year = parseInt(`20${expiryMatch[2]}`);
     const now = new Date();
     const expiryDate = new Date(year, month - 1);
-    if (month < 1 || month > 12) return "Invalid month in expiry.";
-    if (expiryDate < now) return "Expiry date must be in the future.";
+    if (month < 1 || month > 12) return "Son kullanma tarihindeki ay geçersiz.";
+    if (expiryDate < now) return "Kartın son kullanma tarihi geçmiş.";
     return null;
   };
 
@@ -62,11 +65,11 @@ export default function PaymentPage() {
         seat_number: bookingData.seatNumber,
         ...bookingData.passengerInfo
       });
-      addToast('Payment successful! Your journey is confirmed.', 'success');
+      addToast('Ödeme alındı, biletin hazır.', 'success');
       setSuccess(true);
       setTimeout(() => navigate('/trips'), 4000);
     } catch (err) {
-      const msg = err.response?.data?.detail || 'Transaction failed. Please try again.';
+      const msg = toMessage(err.response?.data?.detail, 'İşlem tamamlanamadı. Lütfen tekrar dene.');
       addToast(msg, 'error');
       setError(msg);
     } finally {
@@ -85,93 +88,79 @@ export default function PaymentPage() {
     return parts.length > 0 ? parts.join(' ') : v;
   };
 
+  const passenger = bookingData.passengerInfo;
+
+  const summary = (
+    <dl className="sf-info">
+      <div className="sf-info__row"><dt>Yolcu</dt><dd>{passenger.first_name} {passenger.last_name}</dd></div>
+      <div className="sf-info__row"><dt>Cinsiyet</dt><dd>{GENDER_LABEL[passenger.gender] || passenger.gender}</dd></div>
+      <div className="sf-info__row"><dt>Sefer</dt><dd>#{bookingData.tripId}</dd></div>
+      <div className="sf-info__row"><dt>Koltuk</dt><dd>{bookingData.seatNumber}</dd></div>
+      <div className="sf-info__row"><dt>Tutar</dt><dd>{formatPrice(500)}</dd></div>
+    </dl>
+  );
+
   if (success) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
-        <div className="glass-panel" style={{ textAlign: 'center', padding: '4rem', maxWidth: '500px', borderRadius: '40px' }}>
-          <div className="success-checkmark">
-            <div className="check-icon">
-              <span className="icon-line line-tip"></span>
-              <span className="icon-line line-long"></span>
-              <div className="icon-circle"></div>
-              <div className="icon-fix"></div>
-            </div>
-          </div>
-          <h1 style={{ color: 'var(--text-main)', fontSize: '2.2rem', marginBottom: '1rem' }}>Sent!</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', lineHeight: '1.6' }}>
-            Your journey for seat <strong>{bookingData.seatNumber}</strong> is confirmed. Check your email for the ticket.
-          </p>
-          <div className="loader" style={{ margin: '2rem auto' }}></div>
-          <style>{`
-            .success-checkmark { width: 80px; height: 115px; margin: 0 auto; }
-            .check-icon { width: 80px; height: 80px; position: relative; border-radius: 50%; box-sizing: content-box; border: 4px solid #4CAF50; }
-            .check-icon::before { top: 3px; left: -2px; width: 30px; transform-origin: 100% 50%; border-radius: 100px 0 0 100px; }
-            .check-icon::after { top: 0; left: 30px; width: 60px; transform-origin: 0 50%; border-radius: 0 100px 100px 0; animation: rotateCircle 4.25s ease-in; }
-            .icon-line { height: 5px; background-color: #4CAF50; display: block; border-radius: 2px; position: absolute; z-index: 10; }
-            .line-tip { top: 46px; left: 14px; width: 25px; transform: rotate(45deg); animation: icon-line-tip 0.75s; }
-            .line-long { top: 38px; right: 8px; width: 47px; transform: rotate(-45deg); animation: icon-line-long 0.75s; }
-            .icon-circle { top: -4px; left: -4px; z-index: 10; width: 80px; height: 80px; border-radius: 50%; border: 4px solid rgba(76, 175, 80, .5); box-sizing: content-box; position: absolute; }
-            @keyframes icon-line-tip { 0% { width: 0; left: 1px; top: 19px; } 54% { width: 0; left: 1px; top: 19px; } 70% { width: 50px; left: -8px; top: 37px; } 84% { width: 17px; left: 21px; top: 48px; } 100% { width: 25px; left: 14px; top: 46px; } }
-            @keyframes icon-line-long { 0% { width: 0; right: 46px; top: 54px; } 65% { width: 0; right: 46px; top: 54px; } 84% { width: 55px; right: 0px; top: 35px; } 100% { width: 47px; right: 8px; top: 38px; } }
-          `}</style>
+      <div className="sf-done" role="status">
+        <div>
+          <p className="sf-eyebrow">Ödeme tamamlandı</p>
+          <h1 className="sf-display">Biletin<br /><em>hazır.</em></h1>
+        </div>
+        {summary}
+        <div className="sf-loading" style={{ padding: 0 }}>
+          <span className="sf-busy" aria-hidden="true" />
+          <span>Birkaç saniye içinde seferlere dönülüyor</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '2rem auto', padding: '0 1rem' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '2.5rem', flexWrap: 'wrap' }}>
-        
-        {/* Left Side: Card Form */}
-        <div className="glass-panel no-hover-lift" style={{ padding: '2.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-            <button 
-              onClick={() => navigate(-1)} 
-              className="btn btn-secondary" 
-              style={{ width: '40px', height: '40px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              ←
-            </button>
-            <div>
-              <h2 style={{ fontSize: '1.8rem', margin: 0 }}>Payment Details</h2>
-              <p style={{ color: 'var(--text-muted)', margin: 0 }}>Secure 256-bit encrypted transaction</p>
-            </div>
-          </div>
-          
-          {error && <div style={{ background: '#fff5f5', color: 'var(--error)', padding: '1.2rem', borderRadius: '16px', marginBottom: '2rem', border: '1px solid rgba(255, 107, 107, 0.1)', fontWeight: 600 }}>{error}</div>}
+    <div className="sf-page">
+      <button type="button" className="sf-back" onClick={() => navigate(-1)}>
+        <span aria-hidden="true">←</span>
+        <span>Koltuk seçimine dön</span>
+      </button>
 
-          <form onSubmit={handlePayment}>
-            <div className="form-group" style={{ marginBottom: '2rem' }}>
-              <label className="label">Cardholder Name</label>
-              <div style={{ position: 'relative' }}>
-                <span style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>👤</span>
-                <input 
-                  type="text" required className="input-field" placeholder="FULL NAME ON CARD"
+      <div className="sf-split">
+        <section aria-labelledby="payment-title">
+          <header className="sf-page__head">
+            <p className="sf-eyebrow">Son adım</p>
+            <h1 id="payment-title" className="sf-title">Ödeme<br /><em>bilgileri.</em></h1>
+            <p className="sf-lede">Bu bir simülasyondur; gerçek bir ödeme alınmaz ve kart bilgisi saklanmaz.</p>
+          </header>
+
+          {error && (
+            <div className="sf-alert" role="alert" style={{ marginBottom: '1.5rem' }}>
+              <span className="sf-alert__label">Hata</span>
+              <p>{error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handlePayment} aria-busy={loading}>
+            <div className="sf-form-grid">
+              <div className="sf-stack is-full">
+                <label className="sf-label" htmlFor="card-name">Kart üzerindeki ad</label>
+                <input
+                  id="card-name" type="text" required className="sf-input" autoComplete="cc-name"
                   value={cardInfo.card_name} onChange={e => setCardInfo({...cardInfo, card_name: e.target.value.toUpperCase()})}
-                  style={{ paddingLeft: '3rem' }}
                 />
               </div>
-            </div>
-
-            <div className="form-group" style={{ marginBottom: '2rem' }}>
-              <label className="label">Card Number</label>
-              <div style={{ position: 'relative' }}>
-                <span style={{ position: 'absolute', left: '1.2rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>🔒</span>
-                <input 
-                  type="text" required className="input-field" placeholder="0000 0000 0000 0000"
+              <div className="sf-stack is-full">
+                <label className="sf-label" htmlFor="card-number">Kart numarası</label>
+                <input
+                  id="card-number" type="text" required className="sf-input sf-num" placeholder="0000 0000 0000 0000"
+                  inputMode="numeric" autoComplete="cc-number"
                   value={cardInfo.card_number} onChange={e => setCardInfo({...cardInfo, card_number: formatCardNumber(e.target.value)})}
                   maxLength="19"
-                  style={{ paddingLeft: '3rem' }}
                 />
               </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2.5rem' }}>
-              <div className="form-group">
-                <label className="label">Expiry Date</label>
-                <input 
-                  type="text" required className="input-field" placeholder="MM/YY"
+              <div className="sf-stack">
+                <label className="sf-label" htmlFor="card-expiry">Son kullanma (AA/YY)</label>
+                <input
+                  id="card-expiry" type="text" required className="sf-input sf-num" placeholder="AA/YY"
+                  inputMode="numeric" autoComplete="cc-exp"
                   value={cardInfo.expiry} onChange={e => {
                     let v = e.target.value.replace(/[^0-9/]/g, '');
                     if (v.length === 2 && !v.includes('/')) v += '/';
@@ -180,49 +169,32 @@ export default function PaymentPage() {
                   maxLength="5"
                 />
               </div>
-              <div className="form-group">
-                <label className="label">CVV</label>
-                <input 
-                  type="password" required className="input-field" placeholder="***"
+              <div className="sf-stack">
+                <label className="sf-label" htmlFor="card-cvv">CVV</label>
+                <input
+                  id="card-cvv" type="password" required className="sf-input sf-num" placeholder="•••"
+                  inputMode="numeric" autoComplete="cc-csc"
                   value={cardInfo.cvv} onChange={e => setCardInfo({...cardInfo, cvv: e.target.value.replace(/\D/g, '')})}
                   maxLength="3"
                 />
               </div>
             </div>
 
-            <button className="btn btn-pill" style={{ width: '100%', padding: '1.4rem', fontSize: '1.2rem' }} disabled={loading}>
-              {loading ? 'Processing...' : `Pay ₺500.00 Now`}
-            </button>
-          </form>
-        </div>
-
-        {/* Right Side: Order Summary */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          <div className="glass-panel no-hover-lift" style={{ background: 'var(--primary)', color: 'white' }}>
-            <h3 style={{ marginBottom: '1.5rem', color: 'white', borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '0.8rem' }}>Order Summary</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ opacity: 0.8 }}>Passenger</span>
-                <span style={{ fontWeight: 700 }}>{bookingData.passengerInfo.first_name} {bookingData.passengerInfo.last_name}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ opacity: 0.8 }}>Seat Number</span>
-                <span style={{ fontWeight: 700 }}>{bookingData.seatNumber}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ opacity: 0.8 }}>Price</span>
-                <span style={{ fontWeight: 800, fontSize: '1.2rem' }}>₺500.00</span>
-              </div>
+            <div style={{ marginTop: '2.25rem' }}>
+              <button type="submit" className="sf-button" style={{ width: '100%' }} disabled={loading}>
+                <span>{loading ? 'Ödeme işleniyor' : `${formatPrice(500)} öde`}</span>
+                {loading
+                  ? <span className="sf-busy" aria-hidden="true" />
+                  : <span className="sf-button__arrow" aria-hidden="true">→</span>}
+              </button>
             </div>
-          </div>
-          
-          <div className="glass-panel no-hover-lift" style={{ textAlign: 'center', border: '1px dashed var(--primary-light)' }}>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-              By clicking pay, you agree to our <span style={{ color: 'var(--primary)', fontWeight: 600 }}>Terms of Service</span>.
-            </p>
-          </div>
-        </div>
+          </form>
+        </section>
 
+        <aside className="sf-sticky" aria-labelledby="order-title">
+          <h2 id="order-title" className="sf-h2">Sipariş özeti</h2>
+          {summary}
+        </aside>
       </div>
     </div>
   );
