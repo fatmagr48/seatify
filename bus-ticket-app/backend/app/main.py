@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
@@ -22,32 +23,17 @@ async def startup_event():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     
-    # Ensure Admin User exists with correct credentials
     async with AsyncSessionLocal() as db:
-        result = await db.execute(select(User).where(User.email == "admin@admin.com"))
-        admin_user = result.scalars().first()
-        
-        target_password = "admin"
-        
-        if not admin_user:
-            admin_user = User(
-                email="admin@admin.com",
-                password_hash=get_password_hash(target_password),
-                is_admin=True
-            )
-            db.add(admin_user)
-            await db.commit()
-            print(f"INFO:  Admin user created: admin@admin.com / {target_password}")
-        else:
-            # Ensure the password is correct (handles transition from old hashing/passwords)
-            from .services.auth_service import verify_password
-            if not verify_password(target_password, admin_user.password_hash) or not admin_user.is_admin:
-                admin_user.password_hash = get_password_hash(target_password)
-                admin_user.is_admin = True
+        # İlk admin: yalnızca ADMIN_EMAIL ve ADMIN_PASSWORD verilmişse ve bu e-postayla
+        # kullanıcı yoksa oluşturulur. Var olan hesabın şifresi değiştirilmez, şifre loga yazılmaz.
+        admin_email = os.getenv("ADMIN_EMAIL", "").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        if admin_email and admin_password:
+            result = await db.execute(select(User).where(User.email == admin_email))
+            if not result.scalars().first():
+                db.add(User(email=admin_email, password_hash=get_password_hash(admin_password), is_admin=True))
                 await db.commit()
-                print(f"INFO:  Admin user credentials updated: admin@admin.com / {target_password}")
-            else:
-                print("INFO:  Admin user verified: admin@admin.com")
+                print(f"INFO:  Admin user created: {admin_email}")
 
         # Auto-Seed Trips if empty
         result = await db.execute(select(Trip))

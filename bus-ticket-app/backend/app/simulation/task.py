@@ -48,7 +48,7 @@ async def simulation_worker():
                     continue
                 
                 # 4. Get the admin user for simulation booking
-                result = await db.execute(select(User).where(User.email == "admin@admin.com"))
+                result = await db.execute(select(User).where(User.is_admin.is_(True)).order_by(User.id))
                 admin_user = result.scalars().first()
                 if not admin_user:
                     continue

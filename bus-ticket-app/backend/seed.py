@@ -41,10 +41,17 @@ async def seed_data():
         
     async with AsyncSessionLocal() as db:
         print("Seeding users and trips...")
-        admin_user = User(email="admin@admin.com", password_hash=get_password_hash("admin"), is_admin=True)
-        db.add(admin_user)
-        await db.commit()
-        await db.refresh(admin_user)
+        # Admin bilgileri koda yazılmaz: ADMIN_EMAIL / ADMIN_PASSWORD (.env)
+        admin_email = os.getenv("ADMIN_EMAIL", "").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        admin_user = None
+        if admin_email and admin_password:
+            admin_user = User(email=admin_email, password_hash=get_password_hash(admin_password), is_admin=True)
+            db.add(admin_user)
+            await db.commit()
+            await db.refresh(admin_user)
+        else:
+            print("WARNING: ADMIN_EMAIL / ADMIN_PASSWORD yok: admin oluşturulmadı, örnek biletler eklenmeyecek.")
 
         today = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
         trip_data = [
@@ -66,6 +73,8 @@ async def seed_data():
             db.add(trip)
             await db.flush()
 
+            if admin_user is None:
+                continue  # admin yoksa örnek bilet eklenmez, yalnızca seferler
             target_count = random.randint(5, 12)
             occupied_sns = random.sample(seat_numbers, target_count)
             

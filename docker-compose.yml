@@ -29,6 +29,11 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/busticket
       REDIS_URL: redis://redis:6379
+      # Gizli değerler .env dosyasından gelir (repoya girmez, örnek: .env.example)
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY eksik. .env.example dosyasini .env olarak kopyalayip doldurun}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     depends_on:
       - db
       - redis

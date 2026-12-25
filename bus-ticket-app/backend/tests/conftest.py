@@ -19,6 +19,7 @@ if not TEST_DB.rsplit("/", 1)[-1].endswith("_test"):
     raise RuntimeError(f"Testler yalnızca adı _test ile biten veritabanında çalışır: {TEST_DB}")
 os.environ["DATABASE_URL"] = TEST_DB
 os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:1")  # bağlanılmaz: yayınlar aşağıda sahte
+os.environ.setdefault("SECRET_KEY", __import__("secrets").token_urlsafe(48))  # testlere özel, her çalıştırmada yeni
 
 import httpx  # noqa: E402
 from sqlalchemy import select  # noqa: E402
