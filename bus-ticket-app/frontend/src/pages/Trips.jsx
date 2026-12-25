@@ -88,7 +88,7 @@ function Choice({ label, options, value, onChange }) {
 function EmptyState({ title, text, action }) {
   return (
     <div className="sf-empty sf-empty--bus">
-      <img className="sf-empty__bus" src="/images/bus-sm.webp" alt="" width="120" height="95" />
+      <img className="sf-empty__bus" src="/images/bus-sm.webp" alt="" width="120" height="91" />
       <div>
         <h3 className="sf-empty__title">{title}</h3>
         {text && <p>{text}</p>}
@@ -297,7 +297,7 @@ export default function Trips() {
           <Button type="submit">Search</Button>
         </form>
 
-        <img className="sf-search-band__bus" src="/images/bus-sm.webp" alt="" width="160" height="127" />
+        <img className="sf-search-band__bus" src="/images/bus-sm.webp" alt="" width="160" height="121" />
       </section>
 
       <section aria-labelledby="results-title" aria-busy={loading}>

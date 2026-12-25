@@ -103,8 +103,8 @@ export default function LoginBus({ onPointer }) {
             className="sf-bus__img"
             src={BUS_SRC}
             alt=""
-            width="1675"
-            height="1332"
+            width="1800"
+            height="1364"
             decoding="async"
             draggable="false"
           />

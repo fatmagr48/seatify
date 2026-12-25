@@ -1,7 +1,7 @@
 /* Giriş, kayıt ve admin giriş: ortak yerleşim (components/AuthStage.jsx)
    Masaüstü (>= 1024px): solda form (%38), sağda otobüs (%62); içerik en fazla 1200px ve ortada.
    Mobil ve tablet: üstte otobüs, altında form.
-   Otobüs görseli 1675x1332 px (oran 0.7952); bu boyutun üstünde gösterilmez.
+   Otobüs görseli 1800x1364 px (oran 0.7578); bu boyutun üstünde gösterilmez.
 
    OTOBÜS BOYUTU: yalnızca aşağıdaki --bus-width değişkeni (masaüstü) ve
    dosyanın sonundaki mobil bloktaki --bus-width (mobil ve tablet).
@@ -9,7 +9,7 @@
 
 .sf-login {
   --bus-width: clamp(420px, 40vw, 620px);
-  --bus-ratio: 0.7952;
+  --bus-ratio: 0.7578;
   display: grid;
   /* form (360px) + boşluk + otobüs: grup bütünüyle ortada, iki yandaki boşluk eşit.
      Çok geniş ekranda birbirinden uzaklaşmasınlar: içerik en fazla 1200px. */

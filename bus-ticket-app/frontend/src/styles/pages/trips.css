@@ -1,6 +1,6 @@
 /* Sefer arama ve listeleme.
    Renk ölçülü: açık mavi arama bandı, aktif filtre, iskelet satırlar ve
-   satır dolgusu (#6AAEF5). Liste zemini nötr. Mavi üstünde yazı her zaman #111111. */
+   satır dolgusu (--sf-blue). Liste zemini nötr. Mavi üstünde yazı her zaman #111111. */
 
 /* ── Arama bandı ───────────────────────────────────────── */
 .sf-search-band {

@@ -16,10 +16,10 @@
  *   #D6D6D2 çizgisi yalnızca ayırıcı; form kenarları koyu (#111111) çizgi kullanır
  *
  * Otobüs renkleri (ölçülü kullanılır; ekranın çoğu nötr kalır):
- *   Pastel zeminde yazı HER ZAMAN #111111 (en az 8:1). Pastel renkle yazı yazılmaz.
- *   #666666 yalnızca açık tonlarda (açık mavi, açık nane, krem, açık pembe: >= 4.97:1);
+ *   Pastel zeminde yazı HER ZAMAN #111111 (en az 9.9:1). Pastel renkle yazı yazılmaz.
+ *   #666666 yalnızca açık tonlarda (açık mavi, açık nane, krem, açık pembe: >= 5.02:1);
  *   mavi, nane, pembe ve gri dolgunun üstünde kullanılmaz.
- *   #6AAEF5 zemine karşı 2.1:1 -> durumlar yalnızca renkle anlatılmaz (çerçeve + simge + yazı).
+ *   #7CC8D6 zemine karşı 1.7:1 -> durumlar yalnızca renkle anlatılmaz (çerçeve + simge + yazı).
  *   #C62828 hata ve silme (zeminde 5.0:1).
  */
 
@@ -35,14 +35,15 @@
   --sf-rule: #D6D6D2;
   --sf-scrim: rgba(17, 17, 17, 0.32);
 
-  /* Otobüs renkleri */
-  --sf-blue: #6AAEF5;        /* seçim, aktif durum, satır dolgusu */
-  --sf-blue-soft: #E3F0FE;   /* arama bandı, aktif filtre, iskelet satır */
-  --sf-mint: #8FDCC0;        /* müsait, onaylandı */
-  --sf-mint-soft: #E2F7EF;   /* boş koltuk */
-  --sf-cream: #FBEFE3;       /* bilgi alanı zemini */
-  --sf-pink: #F3C6E8;        /* az koltuk kaldı, dikkat */
-  --sf-pink-soft: #FCEBF7;
+  /* Otobüs renkleri (public/images/bus.webp görselinden ölçüldü):
+     turkuaz gövde, nane alt gövde, güneş sarısı krem, mercan çiçek/far */
+  --sf-blue: #7CC8D6;        /* seçim, aktif durum, satır dolgusu (turkuaz) */
+  --sf-blue-soft: #E1F3F6;   /* arama bandı, aktif filtre, iskelet satır */
+  --sf-mint: #A3DEC5;        /* müsait, onaylandı */
+  --sf-mint-soft: #E5F6EE;   /* boş koltuk */
+  --sf-cream: #FBF3DD;       /* bilgi alanı zemini */
+  --sf-pink: #F2BCAD;        /* az koltuk kaldı, dikkat (mercan) */
+  --sf-pink-soft: #FDEDE7;
   --sf-taken: #D6D6D2;       /* dolu koltuk */
   --sf-danger: #C62828;      /* hata ve silme */
 
