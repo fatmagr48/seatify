@@ -1,58 +1,33 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
+// Yönlendirmeler eski sayfayla aynı: /login, /admin-login, /register
 export default function Landing() {
-  const navigate = useNavigate();
-
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: '80vh',
-      textAlign: 'center',
-    }}>
-      <div className="glass-panel no-hover-lift" style={{ maxWidth: '520px', width: '100%', padding: '3.5rem 2.5rem' }}>
-        {/* Icon */}
-        <img 
-          src="/logo.png" 
-          alt="Seatify Logo" 
-          style={{ height: '80px', width: 'auto', marginBottom: '1.5rem' }} 
-        />
-
-        <h1 style={{ fontSize: '2.4rem', marginBottom: '0.6rem', color: 'var(--primary)' }}>
-          Seatify
+    <div className="sf-landing">
+      <section className="sf-landing__hero" aria-labelledby="landing-title">
+        <h1 id="landing-title" className="sf-landing__title sf-reveal" style={{ '--sf-i': 0 }}>
+          Seatify<span className="sf-landing__dot" aria-hidden="true" />
         </h1>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '2.5rem', fontSize: '1.05rem' }}>
-          Your seat, your journey. Turkey's smart way to travel.
+
+        <p className="sf-landing__slogan sf-reveal" style={{ '--sf-i': 1 }}>
+          Koltuğun senin, yolculuk senin.
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', alignItems: 'center' }}>
-          <button
-            className="btn btn-pill"
-            style={{ width: '80%', padding: '1rem', fontSize: '1rem' }}
-            onClick={() => navigate('/login')}
-          >
-            Login as Passenger
-          </button>
-          <button
-            className="btn btn-secondary"
-            style={{ width: '80%', padding: '1rem', fontSize: '1rem' }}
-            onClick={() => navigate('/admin-login')}
-          >
-            Login as Admin
-          </button>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '0.5rem' }}>
-            New here?{' '}
-            <span
-              style={{ color: 'var(--primary)', fontWeight: 600, cursor: 'pointer' }}
-              onClick={() => navigate('/register')}
-            >
-              Create an account
-            </span>
-          </p>
+        <div className="sf-landing__actions sf-reveal" style={{ '--sf-i': 2 }}>
+          <Link to="/login" className="sf-button">
+            <span>Yolcu olarak giriş yap</span>
+            <span className="sf-button__arrow" aria-hidden="true">→</span>
+          </Link>
+          <Link to="/admin-login" className="sf-link">
+            Yönetici olarak giriş yap
+          </Link>
         </div>
-      </div>
+      </section>
+
+      <p className="sf-landing__foot sf-reveal" style={{ '--sf-i': 3 }}>
+        Yeni misin?
+        <Link to="/register" className="sf-link">Hesap oluştur</Link>
+      </p>
     </div>
   );
 }
