@@ -1,0 +1,219 @@
+/* Sefer arama ve listeleme.
+   Bu sayfada mercan kırmızısı YALNIZCA satır üzerine gelince oktadır. */
+
+/* ── Arama formu: tek satır, etiket üstte, değer büyük ─── */
+.sf-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: end;
+}
+.sf-search__swap {
+  align-self: end;
+  margin-bottom: 0.25rem;
+}
+.sf-search__swap:hover svg,
+.sf-search__swap:focus-visible svg {
+  transform: rotate(180deg);
+}
+.sf-search .sf-button {
+  min-width: 10rem;
+  min-height: 3.25rem;
+}
+
+/* ── Sonuç başlığı ─────────────────────────────────────── */
+.sf-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin: clamp(3.5rem, 10vh, 6rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+}
+.sf-results-title {
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.sf-results-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.875rem;
+}
+.sf-results-meta p {
+  color: var(--sf-muted);
+}
+
+/* ── Sefer listesi: tam genişlik satırlar ─────────────── */
+.sf-trips {
+  --sf-trip-cols: 3rem minmax(0, 2.2fr) minmax(0, 1.25fr) minmax(0, 0.75fr) 8.5rem;
+  list-style: none;
+  border-top: 1px solid var(--sf-ink);
+}
+.sf-trips__head {
+  display: grid;
+  grid-template-columns: var(--sf-trip-cols);
+  gap: 1.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--sf-rule);
+}
+.sf-trips__head .is-end,
+.sf-trip__price {
+  text-align: right;
+}
+.sf-trip {
+  border-bottom: 1px solid var(--sf-rule);
+}
+.sf-trip__link {
+  display: grid;
+  grid-template-columns: var(--sf-trip-cols);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem 0.75rem;
+  color: var(--sf-ink);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+.sf-trip__link:hover,
+.sf-trip__link:focus-visible {
+  background: var(--sf-surface);
+}
+.sf-trip__link:focus-visible {
+  outline-offset: -2px;
+}
+.sf-trip__no {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sf-trip__route {
+  font-family: var(--sf-serif);
+  font-size: clamp(1.875rem, 3.4vw, 2.875rem);
+  line-height: 1.05;
+}
+.sf-trip__route-arrow {
+  margin: 0 0.3em;
+}
+.sf-trip__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.sf-trip__time {
+  font-size: 1.0625rem;
+}
+.sf-trip__day {
+  color: var(--sf-muted);
+}
+.sf-trip__price {
+  color: var(--sf-ink);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+.sf-trip__cta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.sf-trip__go {
+  display: inline-block;
+  transition: transform 0.3s var(--sf-ease), color 0.2s ease;
+}
+.sf-trip__link:hover .sf-trip__go,
+.sf-trip__link:focus-visible .sf-trip__go {
+  transform: translateX(6px);
+  color: var(--sf-accent);
+}
+/* #6B6B6B, #E4E4E4 üzerinde küçük yazı için yetersiz: üzerine gelince koyulaşsın */
+.sf-trip__link:hover :is(.sf-trip__no, .sf-trip__day),
+.sf-trip__link:focus-visible :is(.sf-trip__no, .sf-trip__day) {
+  color: var(--sf-ink);
+}
+
+/* ── Yükleniyor: yer tutucu satırlar ──────────────────── */
+.sf-trip--skeleton {
+  display: grid;
+  grid-template-columns: var(--sf-trip-cols);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 2rem 0.75rem;
+}
+.sf-trip--skeleton span {
+  display: block;
+  height: 0.75rem;
+  background: var(--sf-surface);
+  animation: sf-pulse 1.4s ease-in-out infinite alternate;
+}
+.sf-trip--skeleton span:nth-child(2) {
+  height: 1.75rem;
+  width: 70%;
+}
+@keyframes sf-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+
+/* ── Mobil: form alt alta, her sefer 2-3 satır ─────────── */
+@media (max-width: 760px) {
+  .sf-search {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem 0.75rem;
+  }
+  .sf-search > :nth-child(3),
+  .sf-search > :nth-child(4),
+  .sf-search > :nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .sf-search .sf-button {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .sf-trips__head {
+    display: none;
+  }
+  .sf-trip__link {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'no route route'
+      '.  when  price'
+      '.  cta   cta';
+    gap: 0.5rem 0.75rem;
+    padding: 1.25rem 0.5rem;
+  }
+  .sf-trip__no { grid-area: no; }
+  .sf-trip__route { grid-area: route; }
+  .sf-trip__when { grid-area: when; }
+  .sf-trip__price { grid-area: price; }
+  .sf-trip__cta {
+    grid-area: cta;
+    justify-content: flex-start;
+    margin-top: 0.25rem;
+  }
+  .sf-trip--skeleton {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1.5rem 0.5rem;
+  }
+  .sf-trip--skeleton span:nth-child(1),
+  .sf-trip--skeleton span:nth-child(5) {
+    display: none;
+  }
+  .sf-trip--skeleton span:nth-child(3),
+  .sf-trip--skeleton span:nth-child(4) {
+    width: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-trip--skeleton span {
+    animation: none;
+  }
+}
