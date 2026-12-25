@@ -128,8 +128,9 @@ docker run --rm -v "$PWD/bus-ticket-app/frontend":/app -v /app/node_modules \
 docker compose exec backend python -m compileall -q app
 ```
 
-Bilinen durum: ESLint, henüz yeniden yazılmamış eski sayfalarda (`Trips`, `SeatSelection`,
-`AdminDashboard`, `SeatMap`, `ToastContext`) 16 hata ve 2 uyarı veriyor.
+Bilinen durum: ESLint 2 hata ve 1 uyarı veriyor (`react-hooks/set-state-in-effect` ve
+`exhaustive-deps`, `Trips.jsx` ve `SeatSelection.jsx` içinde). Hepsi verinin sayfa açılırken
+`useEffect` içinde çekilmesinden geliyor. Veri çekme mantığına dokunmamak için bilerek bırakıldı.
 
 ## Bilinen sorunlar
 
