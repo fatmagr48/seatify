@@ -1,0 +1,638 @@
+/*
+ * Seatify tasarım sistemi
+ * Sade, editoryal, bol boşluklu. Gölge, gradient, cam efekti yok.
+ *
+ * Kontrast notları (WCAG):
+ *   #1C1C1C / #ECECEC  14.43  her yerde
+ *   #6B6B6B / #ECECEC   4.51  küçük yazı için sınırda geçer -> gri etiketler YALNIZCA ana zeminde
+ *   #6B6B6B / #E4E4E4   4.19  küçük yazıda kullanma
+ *   #FF4D4D / #ECECEC   2.77  yazı olarak ASLA kullanma, yalnızca süs (nokta, çizgi)
+ *   #1C1C1C / #FF4D4D   5.21  kırmızı zemin üstüne koyu yazı uygun
+ */
+
+@import './fonts.css';
+
+:root {
+  --sf-bg: #ECECEC;
+  --sf-surface: #E4E4E4;
+  --sf-ink: #1C1C1C;
+  --sf-muted: #6B6B6B;
+  --sf-accent: #FF4D4D;
+  --sf-rule: rgba(28, 28, 28, 0.16);
+
+  --sf-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sf-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --sf-gutter: clamp(1.25rem, 4vw, 3rem);
+  --sf-header-h: 4.5rem;
+  --sf-ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ── Temel ─────────────────────────────────────────────── */
+/* Eski index.css her öğeye kendi fontunu veriyor. Onu geçersiz kılıp
+   fontun normal şekilde ebeveynden miras alınmasını sağlıyoruz
+   (ör. serif başlığın içindeki <em> da serif kalsın). */
+*,
+*::before,
+*::after {
+  font-family: inherit;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--sf-sans);
+  background: var(--sf-bg);
+  background-image: none;
+  color: var(--sf-ink);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  font-feature-settings: 'kern';
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  font-family: var(--sf-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--sf-ink);
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--sf-ink);
+  color: var(--sf-bg);
+}
+
+/* Klavye odağı: her etkileşimli öğede net ve görünür */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sf-ink);
+  outline-offset: 3px;
+}
+
+.sf-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sf-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 50%;
+  transform: translate(-50%, -200%);
+  z-index: 300;
+  padding: 0.6rem 1rem;
+  background: var(--sf-ink);
+  color: var(--sf-bg);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.sf-skip-link:focus-visible {
+  transform: translate(-50%, 0);
+}
+
+/* Eski .app-container yerine tam genişlik */
+.sf-shell {
+  flex: 1;
+  width: 100%;
+}
+
+/* ── Başlık çubuğu ─────────────────────────────────────── */
+.sf-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--sf-header-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 var(--sf-gutter);
+  background: var(--sf-bg);
+  border-bottom: 1px solid var(--sf-rule);
+}
+.sf-header.is-menu-open {
+  border-bottom-color: transparent;
+}
+
+.sf-wordmark {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  /* harf aralığı sağda boşluk bırakır, ortalamak için telafi */
+  margin-right: -0.32em;
+  text-decoration: none;
+  color: var(--sf-ink);
+}
+
+.sf-header__meta {
+  grid-column: 3;
+  justify-self: end;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+.sf-header__meta a {
+  color: var(--sf-ink);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+/* İki ince çizgiden oluşan menü butonu */
+.sf-menu-button {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* dokunmatik ekranlar için en az 44px */
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--sf-ink);
+}
+.sf-menu-button__lines {
+  position: relative;
+  width: 26px;
+  height: 8px;
+}
+.sf-menu-button__lines::before,
+.sf-menu-button__lines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.35s var(--sf-ease), top 0.35s var(--sf-ease);
+}
+.sf-menu-button__lines::before { top: 0; }
+.sf-menu-button__lines::after { top: 6.5px; }
+.sf-menu-button[aria-expanded='true'] .sf-menu-button__lines::before {
+  top: 3.25px;
+  transform: rotate(45deg);
+}
+.sf-menu-button[aria-expanded='true'] .sf-menu-button__lines::after {
+  top: 3.25px;
+  transform: rotate(-45deg);
+}
+.sf-menu-button__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Tam ekran menü */
+.sf-menu {
+  position: fixed;
+  inset: var(--sf-header-h) 0 0 0;
+  z-index: 90;
+  background: var(--sf-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.5rem, 5vh, 3.5rem) var(--sf-gutter) var(--sf-gutter);
+  overflow-y: auto;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.55s var(--sf-ease), visibility 0s linear 0s;
+}
+.sf-menu[hidden] {
+  display: flex;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.45s var(--sf-ease), visibility 0s linear 0.45s;
+}
+
+.sf-menu__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--sf-rule);
+}
+.sf-menu__item {
+  border-bottom: 1px solid var(--sf-rule);
+}
+.sf-menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(0.6rem, 1.6vh, 1rem) 0;
+  font-family: var(--sf-serif);
+  font-size: clamp(2.6rem, 8vw, 6.5rem);
+  line-height: 1;
+  text-decoration: none;
+  color: var(--sf-ink);
+  background: none;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.sf-menu__index {
+  font-family: var(--sf-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--sf-muted);
+  min-width: 1.75rem;
+  transform: translateY(-0.2em);
+}
+.sf-menu__text {
+  position: relative;
+}
+/* Üzerine gelince ince kırmızı çizgi (süs; bilgi taşımaz) */
+.sf-menu__text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 2px;
+  background: var(--sf-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--sf-ease);
+}
+.sf-menu__link:hover .sf-menu__text::after,
+.sf-menu__link:focus-visible .sf-menu__text::after,
+.sf-menu__link[aria-current='page'] .sf-menu__text::after {
+  transform: scaleX(1);
+}
+.sf-menu__link:focus-visible {
+  outline-offset: -2px;
+}
+
+.sf-menu__foot {
+  margin-top: 2.5rem;
+}
+
+/* ── Etiket / değer listesi ────────────────────────────── */
+.sf-info {
+  margin: 0;
+  border-top: 1px solid var(--sf-rule);
+}
+.sf-info__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--sf-rule);
+}
+.sf-info dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  padding-top: 0.15em;
+}
+.sf-info dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* ── Yazı ──────────────────────────────────────────────── */
+.sf-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  margin: 0 0 1.25rem;
+}
+
+.sf-display {
+  font-family: var(--sf-serif);
+  font-weight: 400;
+  font-size: clamp(4rem, 12vw, 10.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.sf-display em {
+  font-style: italic;
+  /* italik harflerin (ör. "y") kuyruğu sol kenardan taşmasın */
+  padding-left: 0.12em;
+}
+
+.sf-link {
+  color: var(--sf-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.sf-link:hover {
+  text-decoration-color: var(--sf-accent);
+  text-decoration-thickness: 2px;
+}
+
+/* ── Formlar ───────────────────────────────────────────── */
+.sf-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-field {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.1rem 0 0;
+}
+.sf-field label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  padding-bottom: 0.75rem;
+}
+.sf-field:focus-within label {
+  color: var(--sf-ink);
+}
+.sf-input {
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  /* form kenarı 3:1 kontrast ister: koyu çizgi */
+  border-bottom: 1px solid var(--sf-ink);
+  border-radius: 0;
+  padding: 0.6rem 0 0.7rem;
+  font-size: 1.0625rem;
+  color: var(--sf-ink);
+}
+.sf-input::placeholder {
+  color: var(--sf-muted);
+}
+.sf-input:focus-visible {
+  outline: none;
+  border-bottom-width: 2px;
+  padding-bottom: calc(0.7rem - 1px);
+  box-shadow: none;
+}
+.sf-input[aria-invalid='true'] {
+  border-bottom-style: dashed;
+}
+
+.sf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 3.5rem;
+  padding: 0 1.5rem;
+  background: var(--sf-ink);
+  color: var(--sf-bg);
+  border: 1px solid var(--sf-ink);
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.sf-button:hover:not(:disabled) {
+  background: var(--sf-accent);
+  border-color: var(--sf-accent);
+  color: var(--sf-ink);
+}
+.sf-button:disabled {
+  cursor: progress;
+  background: transparent;
+  color: var(--sf-ink);
+}
+.sf-button__arrow {
+  font-size: 1.1rem;
+  transition: transform 0.3s var(--sf-ease);
+}
+.sf-button:hover:not(:disabled) .sf-button__arrow {
+  transform: translateX(4px);
+}
+
+/* Bekleme göstergesi: buton içinde ilerleyen ince çizgi */
+.sf-busy {
+  display: inline-block;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--sf-rule);
+  position: relative;
+  overflow: hidden;
+}
+.sf-busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--sf-ink);
+  animation: sf-busy 1s var(--sf-ease) infinite;
+}
+@keyframes sf-busy {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* Hata / uyarı kutusu: renk tek başına bilgi taşımaz, metin koyu */
+.sf-alert {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 1rem 1.1rem;
+  background: var(--sf-surface);
+  border-left: 2px solid var(--sf-accent);
+  color: var(--sf-ink);
+  font-size: 0.875rem;
+}
+.sf-alert__label {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.sf-alert p {
+  margin: 0;
+}
+
+/* ── Giriş / kayıt düzeni ─────────────────────────────── */
+.sf-auth {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(2.5rem, 7vw, 8rem);
+  align-items: end;
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+  padding: clamp(2.5rem, 8vh, 6rem) var(--sf-gutter) var(--sf-gutter);
+}
+.sf-auth__intro .sf-display {
+  margin-bottom: clamp(2rem, 6vh, 4rem);
+}
+.sf-auth__lede {
+  max-width: 26rem;
+  color: var(--sf-muted);
+  margin: 0 0 2rem;
+}
+.sf-auth__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.sf-auth__actions {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.sf-auth__actions .sf-button {
+  width: 100%;
+}
+.sf-auth__note {
+  font-size: 0.8125rem;
+  color: var(--sf-muted);
+  margin: 0;
+}
+
+/* ── Yükleme ekranı ───────────────────────────────────── */
+.sf-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--sf-bg);
+  color: var(--sf-ink);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--sf-gutter);
+  transition: transform 0.5s var(--sf-ease);
+  will-change: transform;
+}
+.sf-intro.is-leaving {
+  transform: translateY(-100%);
+}
+
+.sf-intro__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+.sf-intro__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-ink);
+  min-width: 3ch;
+  text-align: right;
+}
+
+.sf-intro__word {
+  align-self: center;
+  justify-self: center;
+  font-family: var(--sf-serif);
+  font-size: clamp(3.75rem, 17vw, 15rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.sf-road {
+  display: grid;
+  gap: 0.75rem;
+}
+.sf-road__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+.sf-road__track {
+  position: relative;
+  height: 1px;
+  background: var(--sf-rule);
+}
+.sf-road__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--sf-ink);
+  transform-origin: left;
+}
+.sf-road__stop {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: var(--sf-ink);
+}
+.sf-road__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--sf-accent);
+}
+
+/* ── Mobil ─────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .sf-auth {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+  .sf-field {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .sf-field label {
+    padding-bottom: 0;
+  }
+  .sf-header__meta-text {
+    display: none;
+  }
+  .sf-menu-button__label {
+    /* ekran okuyucu için kalsın, görsel olarak gizle */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* ── Hareket azaltma ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .sf-busy::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+}

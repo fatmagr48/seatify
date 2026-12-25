@@ -1,6 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
-import Navbar from './components/Navbar';
+import SiteHeader from './components/SiteHeader';
+import IntroLoader from './components/IntroLoader';
+import { shouldShowIntro } from './components/introState';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import AdminLogin from './pages/AdminLogin';
@@ -25,12 +28,31 @@ function PrivateRoute({ children, reqAdmin = false }) {
   return children;
 }
 
+// Yeni tasarıma geçmiş sayfalar tam genişlik kullanır; diğerleri eski kapsayıcıda kalır
+const REDESIGNED_PATHS = ['/login'];
+
+function Layout({ children, inert }) {
+  const { pathname } = useLocation();
+  const shellClass = REDESIGNED_PATHS.includes(pathname) ? 'sf-shell' : 'app-container';
+  return (
+    <div inert={inert} style={{ display: 'contents' }}>
+      <SiteHeader />
+      <main id="sf-main" className={shellClass} tabIndex={-1}>
+        {children}
+      </main>
+    </div>
+  );
+}
+
 function App() {
+  const [showIntro, setShowIntro] = useState(shouldShowIntro);
+  const handleIntroDone = useCallback(() => setShowIntro(false), []);
+
   return (
     <ToastProvider>
+      {showIntro && <IntroLoader onDone={handleIntroDone} />}
       <BrowserRouter>
-        <Navbar />
-        <div className="app-container">
+        <Layout inert={showIntro}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
@@ -45,7 +67,7 @@ function App() {
             
             <Route path="*" element={<Navigate to="/" replace={false} />} />
           </Routes>
-        </div>
+        </Layout>
       </BrowserRouter>
     </ToastProvider>
   );
