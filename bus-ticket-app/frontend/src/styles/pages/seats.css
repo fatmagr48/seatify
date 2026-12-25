@@ -1,0 +1,14 @@
+/* Koltuk seçimi. Koltuk haritası, lejant ve yan panel ortak katmanda (seatify.css). */
+.sf-seats__for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+.sf-seats__error {
+  margin-bottom: 1.5rem;
+}
+.sf-seats__next {
+  margin-top: 1.75rem;
+}

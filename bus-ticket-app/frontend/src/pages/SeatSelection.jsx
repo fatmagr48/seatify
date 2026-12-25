@@ -3,10 +3,11 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import SeatGrid, { SeatLegend } from '../components/SeatGrid';
-import { formatPrice } from '../utils/messages';
+import { Alert, Button, CloseIcon, Input, Select } from '../components/ui';
+import { formatPrice, GENDER_LABEL } from '../utils/messages';
+import '../styles/pages/seats.css';
 
 const TICKET_PRICE = 500;
-const GENDER_LABEL = { female: 'Kadın', male: 'Erkek' };
 
 export default function SeatSelection() {
   const { tripId } = useParams();
@@ -36,7 +37,7 @@ export default function SeatSelection() {
       console.log("Seats API Response:", res.data);
       setSeats(res.data);
     } catch {
-       setError('Koltuk bilgisi alınamadı. Sayfayı yenileyip tekrar dene.');
+       setError('Failed to load seats. Refresh the page to try again.');
     } finally {
       setLoading(false);
     }
@@ -99,7 +100,7 @@ export default function SeatSelection() {
 
     const restriction = getGenderRestrictionError(seat.seat_number, passengerInfo.gender);
     if (restriction) {
-      addToast('Yan koltuktaki yolcunun cinsiyeti farklı olduğu için bu koltuk seçilemez.', 'error');
+      addToast('This seat cannot be selected due to gender rules', 'error');
       return;
     }
 
@@ -135,7 +136,7 @@ export default function SeatSelection() {
     e.preventDefault();
     setError('');
     if (!validateTC(passengerInfo.identity_number)) {
-      addToast('Lütfen geçerli, 11 haneli bir TC kimlik numarası gir.', 'error');
+      addToast('Please enter a valid 11-digit Turkish ID.', 'error');
       return;
     }
     navigate('/payment', {
@@ -160,51 +161,51 @@ export default function SeatSelection() {
       <div className="sf-page">
         <div className="sf-loading" role="status">
           <span className="sf-busy" aria-hidden="true" />
-          <span>Koltuk düzeni hazırlanıyor</span>
+          <span>Preparing the cabin layout</span>
         </div>
       </div>
     );
   }
 
+  const field = (key) => ({
+    value: passengerInfo[key],
+    onChange: (e) => setPassengerInfo({ ...passengerInfo, [key]: e.target.value }),
+  });
+
   return (
     <div className="sf-page">
       <button type="button" className="sf-back" onClick={() => navigate(-1)}>
         <span aria-hidden="true">←</span>
-        <span>Seferlere dön</span>
+        <span>Back to trips</span>
       </button>
 
       <div className="sf-split">
         <section aria-labelledby="seat-title">
           <header className="sf-page__head">
-            <p className="sf-eyebrow">Sefer #{tripId}</p>
-            <h1 id="seat-title" className="sf-title">Koltuğunu<br /><em>seç.</em></h1>
+            <p className="sf-eyebrow">Trip #{tripId}</p>
+            <h1 id="seat-title" className="sf-title">Select your<br /><em>seat.</em></h1>
           </header>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem 1.5rem', marginBottom: '1.75rem' }}>
-            <span className="sf-label" id="gender-label">Kimin için</span>
+          <div className="sf-seats__for">
+            <span className="sf-label" id="gender-label">Booking as</span>
             <div className="sf-toggle" role="group" aria-labelledby="gender-label">
               <button type="button" aria-pressed={passengerInfo.gender === 'female'} onClick={() => setGender('female')}>
-                Kadın yolcu
+                Female
               </button>
               <button type="button" aria-pressed={passengerInfo.gender === 'male'} onClick={() => setGender('male')}>
-                Erkek yolcu
+                Male
               </button>
             </div>
           </div>
 
-          {error && (
-            <div className="sf-alert" role="alert" style={{ marginBottom: '1.5rem' }}>
-              <span className="sf-alert__label">Hata</span>
-              <p>{error}</p>
-            </div>
-          )}
+          {error && <Alert className="sf-seats__error">{error}</Alert>}
 
           <SeatLegend />
 
           {seats.length === 0 && !error ? (
             <div className="sf-empty">
-              <h2 className="sf-empty__title">Bu sefer için koltuk bilgisi yok.</h2>
-              <p>Başka bir sefer seçmeyi dene.</p>
+              <h2 className="sf-empty__title">No seat data for this trip.</h2>
+              <p>Try another trip.</p>
             </div>
           ) : (
             <SeatGrid
@@ -218,32 +219,31 @@ export default function SeatSelection() {
         </section>
 
         <aside className="sf-sticky" aria-labelledby="summary-title">
-          <h2 id="summary-title" className="sf-h2">Bilet özeti</h2>
+          <h2 id="summary-title" className="sf-h2">Ticket summary</h2>
           <dl className="sf-info">
-            <div className="sf-info__row"><dt>Sefer</dt><dd>#{tripId}</dd></div>
-            <div className="sf-info__row"><dt>Yolcu</dt><dd>{GENDER_LABEL[passengerInfo.gender]}</dd></div>
+            <div className="sf-info__row"><dt>Trip</dt><dd>#{tripId}</dd></div>
+            <div className="sf-info__row"><dt>Passenger</dt><dd>{GENDER_LABEL[passengerInfo.gender]}</dd></div>
             <div className="sf-info__row">
-              <dt>Koltuk</dt>
+              <dt>Seat</dt>
               <dd aria-live="polite">{selectedSeat || '—'}</dd>
             </div>
-            <div className="sf-info__row"><dt>Boş koltuk</dt><dd>{freeCount} / {seats.length}</dd></div>
-            <div className="sf-info__row"><dt>Ücret</dt><dd>{formatPrice(TICKET_PRICE)}</dd></div>
+            <div className="sf-info__row"><dt>Free seats</dt><dd className="sf-num">{freeCount} / {seats.length}</dd></div>
+            <div className="sf-info__row"><dt>Price</dt><dd className="sf-num">{formatPrice(TICKET_PRICE)}</dd></div>
             {inspected?.is_reserved && (
               <div className="sf-info__row">
                 <dt>{inspected.seat_number}</dt>
-                <dd>{inspected.first_name}, {GENDER_LABEL[inspected.gender]?.toLocaleLowerCase('tr-TR')} yolcu</dd>
+                <dd>{inspected.first_name}, {GENDER_LABEL[inspected.gender]?.toLowerCase()} passenger</dd>
               </div>
             )}
           </dl>
 
-          <div style={{ marginTop: '1.75rem' }}>
+          <div className="sf-seats__next">
             {selectedSeat ? (
-              <button ref={openButtonRef} type="button" className="sf-button" style={{ width: '100%' }} onClick={() => setShowModal(true)}>
-                <span>Yolcu bilgilerine geç</span>
-                <span className="sf-button__arrow" aria-hidden="true">→</span>
-              </button>
+              <Button ref={openButtonRef} block onClick={() => setShowModal(true)}>
+                Book this seat
+              </Button>
             ) : (
-              <p className="sf-auth__note">Devam etmek için haritadan boş bir koltuk seç.</p>
+              <p className="sf-note">Choose a free seat on the map to continue.</p>
             )}
           </div>
         </aside>
@@ -255,56 +255,31 @@ export default function SeatSelection() {
           <div ref={sheetRef} className="sf-sheet" role="dialog" aria-modal="true" aria-labelledby="passenger-title">
             <div className="sf-sheet__head">
               <div>
-                <p className="sf-eyebrow">Koltuk {selectedSeat}</p>
-                <h2 id="passenger-title" className="sf-title" style={{ fontSize: 'clamp(2.75rem, 6vw, 4.5rem)' }}>
-                  Yolcu<br /><em>bilgileri.</em>
+                <p className="sf-eyebrow">Seat {selectedSeat}</p>
+                <h2 id="passenger-title" className="sf-title sf-sheet__title">
+                  Passenger<br /><em>details.</em>
                 </h2>
               </div>
-              <button type="button" className="sf-icon-button" onClick={() => setShowModal(false)} aria-label="Pencereyi kapat">
-                <span aria-hidden="true">×</span>
+              <button type="button" className="sf-icon-button" onClick={() => setShowModal(false)} aria-label="Close passenger details">
+                <CloseIcon />
               </button>
             </div>
 
             <form onSubmit={handleNextStep}>
               <div className="sf-form-grid">
-                <div className="sf-stack">
-                  <label className="sf-label" htmlFor="p-first">Ad</label>
-                  <input id="p-first" type="text" required autoComplete="given-name" className="sf-input" value={passengerInfo.first_name} onChange={e => setPassengerInfo({...passengerInfo, first_name: e.target.value})} />
-                </div>
-                <div className="sf-stack">
-                  <label className="sf-label" htmlFor="p-last">Soyad</label>
-                  <input id="p-last" type="text" required autoComplete="family-name" className="sf-input" value={passengerInfo.last_name} onChange={e => setPassengerInfo({...passengerInfo, last_name: e.target.value})} />
-                </div>
-                <div className="sf-stack">
-                  <label className="sf-label" htmlFor="p-gender">Cinsiyet</label>
-                  <span className="sf-select">
-                    <select id="p-gender" className="sf-input" value={passengerInfo.gender} onChange={e => setPassengerInfo({...passengerInfo, gender: e.target.value})}>
-                      <option value="female">Kadın</option>
-                      <option value="male">Erkek</option>
-                    </select>
-                  </span>
-                </div>
-                <div className="sf-stack">
-                  <label className="sf-label" htmlFor="p-age">Yaş</label>
-                  <input id="p-age" type="number" required inputMode="numeric" className="sf-input" value={passengerInfo.age} onChange={e => setPassengerInfo({...passengerInfo, age: e.target.value})} />
-                </div>
-                <div className="sf-stack is-full">
-                  <label className="sf-label" htmlFor="p-phone">Telefon</label>
-                  <input id="p-phone" type="tel" required autoComplete="tel" placeholder="05XXXXXXXXX" className="sf-input" value={passengerInfo.phone} onChange={e => setPassengerInfo({...passengerInfo, phone: e.target.value})} />
-                </div>
-                <div className="sf-stack is-full">
-                  <label className="sf-label" htmlFor="p-tc">TC kimlik no</label>
-                  <input id="p-tc" type="text" required inputMode="numeric" maxLength={11} className="sf-input" value={passengerInfo.identity_number} onChange={e => setPassengerInfo({...passengerInfo, identity_number: e.target.value})} />
-                </div>
+                <Input id="p-first" label="First name" type="text" required autoComplete="given-name" {...field('first_name')} />
+                <Input id="p-last" label="Last name" type="text" required autoComplete="family-name" {...field('last_name')} />
+                <Select id="p-gender" label="Gender" {...field('gender')}>
+                  <option value="female">{GENDER_LABEL.female}</option>
+                  <option value="male">{GENDER_LABEL.male}</option>
+                </Select>
+                <Input id="p-age" label="Age" type="number" required inputMode="numeric" {...field('age')} />
+                <Input id="p-phone" className="is-full" label="Phone number" type="tel" required autoComplete="tel" placeholder="05XXXXXXXXX" {...field('phone')} />
+                <Input id="p-tc" className="is-full" label="Turkish ID (TC No)" type="text" required inputMode="numeric" maxLength={11} {...field('identity_number')} />
               </div>
               <div className="sf-sheet__actions">
-                <button type="button" className="sf-button sf-button--ghost" onClick={() => setShowModal(false)}>
-                  <span>Geri</span>
-                </button>
-                <button type="submit" className="sf-button">
-                  <span>Ödemeye geç</span>
-                  <span className="sf-button__arrow" aria-hidden="true">→</span>
-                </button>
+                <Button variant="ghost" arrow={false} onClick={() => setShowModal(false)}>Back</Button>
+                <Button type="submit">Proceed to payment</Button>
               </div>
             </form>
           </div>
