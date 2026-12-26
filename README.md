@@ -113,7 +113,8 @@ Gizli değerler kök klasördeki `.env` dosyasından okunur (`docker compose` bu
 | `POSTGRES_PASSWORD` | db, backend | **Zorunlu**: veritabanı şifresi. Yalnızca veritabanı volume'ü ilk oluşturulurken uygulanır; var olan veritabanının şifresini değiştirmez |
 | `POSTGRES_USER` / `POSTGRES_DB` | db, backend | Boşsa `postgres` / `busticket` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | backend | İsteğe bağlı: ilk admin hesabı |
-| `CORS_ORIGINS` | backend | Boşsa `http://localhost:5173` (virgülle birden fazla adres) |
+| `CORS_ORIGINS` | backend | Boşsa `http://localhost:5173` (virgülle birden fazla adres). `*` verilirse backend başlamaz |
+| `DOCS_ENABLED` | backend | Boşsa `true`. `false` olunca `/docs`, `/redoc` ve `/openapi.json` kapanır |
 
 Compose bunlardan `DATABASE_URL`'i kendisi kurar; `REDIS_URL` (`redis://redis:6379`) ve `VITE_API_URL`
 (`http://localhost:8000`) gizli olmadığı için compose dosyasında yazılıdır.
@@ -138,7 +139,8 @@ Adresler:
 
 - Uygulama: http://localhost:5173
 - Yönetici girişi: http://localhost:5173/admin-login (`.env`'deki `ADMIN_EMAIL` / `ADMIN_PASSWORD`)
-- API belgesi: http://localhost:8000/docs
+- API belgesi: http://localhost:8000/docs (`DOCS_ENABLED=false` ile kapatılabilir)
+- Veritabanı (5432) ve Redis (6379) yalnızca bu bilgisayardan (127.0.0.1) erişilebilir; ağdaki diğer cihazlara açık değildir.
 
 Backend `--reload` ile, frontend Vite ile çalışır; kod değişiklikleri yeniden kurulum gerekmeden yansır.
 Yalnızca `requirements.txt` veya `package.json` değişirse image'ları yeniden kurun.

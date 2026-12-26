@@ -8,7 +8,13 @@ async def test_book_seat(client, passenger, trip):
     r = await client.post("/book", headers=auth(passenger["token"]), json=booking_payload(trip, "1C", seed=11))
     assert r.status_code == 200, r.text
     assert r.json()["seat_number"] == "1C"
-    assert r.json()["user_id"] == passenger["id"]
+    # user_id cevapta dönmez; bilet veritabanında doğru kullanıcıya yazılmış olmalı
+    from sqlalchemy import select
+    from app.database import AsyncSessionLocal
+    from app.models.booking import Booking
+    async with AsyncSessionLocal() as db:
+        b = (await db.execute(select(Booking).where(Booking.id == r.json()["id"]))).scalars().one()
+    assert b.user_id == passenger["id"]
 
 
 async def test_book_requires_login(client, trip):

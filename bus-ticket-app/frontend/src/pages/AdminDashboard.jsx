@@ -7,16 +7,6 @@ import { Alert, Button, Input, Select } from '../components/ui';
 import { cityLabel, formatDay, formatTime, GENDER_LABEL, plural, toMessage } from '../utils/messages';
 import '../styles/pages/admin.css';
 
-const maskPhone = (phone) => {
-  if (!phone || phone.length < 7) return phone;
-  return `${phone.slice(0, 3)}***${phone.slice(-4)}`;
-};
-
-const maskIdentity = (id) => {
-  if (!id || id.length < 5) return id;
-  return `${id.slice(0, 3)}*****${id.slice(-2)}`;
-};
-
 
 export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -209,8 +199,8 @@ export default function AdminDashboard() {
                             <td>{cityLabel(b.origin)} → {cityLabel(b.destination)}</td>
                             <td className="sf-num">{b.departure_time}</td>
                             <td className="sf-num">{b.seat_number}</td>
-                            <td className="sf-num">{maskPhone(b.phone)}</td>
-                            <td className="sf-num">{maskIdentity(b.identity)}</td>
+                            <td className="sf-num">{b.phone}</td>
+                            <td className="sf-num">{b.identity}</td>
                           </tr>
                         ))}
                       </tbody>

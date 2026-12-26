@@ -139,8 +139,7 @@ export default function Trips() {
       const url = query.toString() ? `/trips/search?${query.toString()}` : '/trips';
       const res = await api.get(url);
       setTrips(res.data);
-    } catch (err) {
-      console.error(err);
+    } catch {
       setLoadError(true);
     } finally {
       setLoading(false);

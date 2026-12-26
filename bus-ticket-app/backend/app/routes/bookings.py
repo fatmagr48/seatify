@@ -108,6 +108,6 @@ async def book_seat(booking_in: BookingCreate, db: AsyncSession = Depends(get_db
                 "time": datetime.now().strftime("%H:%M")
             })
     except Exception as e:
-        print(f"ERROR: Failed to send Messaging event: {e}")
+        print(f"ERROR: Failed to send Messaging event ({type(e).__name__})")
     
     return new_booking

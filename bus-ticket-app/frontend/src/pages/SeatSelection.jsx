@@ -35,7 +35,6 @@ export default function SeatSelection() {
   const fetchSeats = async () => {
     try {
       const res = await api.get(`/seats/${tripId}`);
-      console.log("Seats API Response:", res.data);
       setSeats(res.data);
     } catch {
        setError('Failed to load seats. Refresh the page to try again.');

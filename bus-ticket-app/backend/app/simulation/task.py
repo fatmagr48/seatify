@@ -100,5 +100,6 @@ async def simulation_worker():
                 
         except Exception as e:
             # Silently catch constraint errors (like race conditions in simulation)
+            # Hata metni yazılmaz: veritabanı hatası SQL parametrelerini (telefon, kimlik no) içerir
             if "UniqueConstraint" not in str(e):
-                print(f"ERROR: [Simulation Task] {e}")
+                print(f"ERROR: [Simulation Task] {type(e).__name__}")

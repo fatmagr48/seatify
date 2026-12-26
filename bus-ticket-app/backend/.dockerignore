@@ -1,0 +1,17 @@
+# Image'a girmemesi gerekenler: gizli değerler, git geçmişi, yerel ortamlar
+.env
+.env.*
+*.env
+.git
+.gitignore
+node_modules
+venv
+.venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+tests
+requirements-dev.txt
+*.log
+*.bak
