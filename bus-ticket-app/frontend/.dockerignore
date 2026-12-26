@@ -1,0 +1,13 @@
+# Image'a girmemesi gerekenler: gizli değerler, git geçmişi, yerel bağımlılıklar ve build çıktısı
+.env
+.env.*
+*.env
+.git
+.gitignore
+node_modules
+venv
+.venv
+dist
+dist-ssr
+*.log
+*.bak

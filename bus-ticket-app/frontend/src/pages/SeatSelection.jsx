@@ -2,111 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
+import SeatGrid, { SeatLegend } from '../components/SeatGrid';
+import { Alert, Button, CloseIcon, Input, Select } from '../components/ui';
+import { formatPrice, GENDER_LABEL } from '../utils/messages';
+import '../styles/pages/seats.css';
 
-const Seat = ({ seat, isSelected, isHovered, isRestricted, onMouseEnter, onMouseLeave, onClick }) => {
-  const getSeatColor = () => {
-    if (isSelected) return 'var(--primary)';
-    if (seat.is_reserved) {
-      return seat.gender === 'female' ? 'var(--seat-female)' : 'var(--seat-male)';
-    }
-    if (isHovered) {
-      if (isRestricted) return '#fee2e2';
-      return 'rgba(124, 108, 246, 0.1)';
-    }
-    return isRestricted ? '#f1f1f1' : 'var(--seat-empty)';
-  };
-
-  const isOccupied = seat.is_reserved;
-
-  const getGridColumn = () => {
-    if (seat.seat_number.endsWith('A')) return 1;
-    if (seat.seat_number.endsWith('B')) return 2;
-    if (seat.seat_number.endsWith('C')) return 4;
-    return 1;
-  };
-
-  const seatStyle = {
-    width: '45px',
-    height: '55px',
-    borderRadius: '12px 12px 4px 4px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: isOccupied ? 'not-allowed' : 'pointer',
-    fontWeight: '700',
-    fontSize: '0.8rem',
-    position: 'relative',
-    transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-    boxShadow: isOccupied ? 'none' : '0 4px 10px rgba(0,0,0,0.05)',
-    margin: '0 auto',
-    background: getSeatColor(),
-    color: (isOccupied || isSelected) ? 'white' : 'var(--text-main)',
-    transform: (isSelected || isHovered) ? 'scale(1.1) translateY(-3px)' : 'none',
-    boxShadow: (isSelected || isHovered) ? '0 10px 20px rgba(124, 108, 246, 0.2)' : (isOccupied ? 'none' : '0 4px 10px rgba(0,0,0,0.05)'),
-    border: isRestricted ? '2px dashed var(--error)' : 'none',
-    opacity: isRestricted ? 0.45 : 1,
-    filter: isRestricted ? 'grayscale(0.6)' : 'none',
-    zIndex: (isSelected || isHovered) ? 10 : 1
-  };
-
-  return (
-    <div 
-      style={{ gridColumn: getGridColumn(), position: 'relative' }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-    >
-      <div 
-        onClick={() => !isOccupied && onClick(seat)}
-        style={seatStyle}
-      >
-        <div style={{ width: '28px', height: '6px', background: 'rgba(255,255,255,0.25)', borderRadius: '10px', marginTop: '4px', marginBottom: '4px' }}></div>
-        {seat.seat_number}
-        <div style={{ width: '32px', height: '2px', background: 'rgba(0,0,0,0.05)', marginTop: '8px', borderRadius: '2px' }}></div>
-      </div>
-
-      {isHovered && isOccupied && (
-        <div className="glass" style={{
-          position: 'absolute',
-          top: '-55px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          padding: '0.6rem 1rem',
-          borderRadius: '12px',
-          fontSize: '0.8rem',
-          whiteSpace: 'nowrap',
-          zIndex: 20,
-          boxShadow: 'var(--shadow-md)',
-          pointerEvents: 'none',
-          textAlign: 'center',
-          animation: 'fadeIn 0.2s ease-out'
-        }}>
-          <span style={{ fontWeight: 800, color: 'var(--primary)' }}>{seat.first_name}</span>
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{seat.gender.toUpperCase()} PASSENGER</div>
-        </div>
-      )}
-      {isHovered && isRestricted && !isOccupied && (
-        <div className="glass" style={{
-          position: 'absolute',
-          top: '-50px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          padding: '0.5rem 0.8rem',
-          borderRadius: '10px',
-          fontSize: '0.75rem',
-          whiteSpace: 'nowrap',
-          zIndex: 30,
-          background: 'var(--error)',
-          color: 'white',
-          fontWeight: 700,
-          boxShadow: 'var(--shadow-lg)'
-        }}>
-          Gender Restricted
-        </div>
-      )}
-    </div>
-  );
-};
+const TICKET_PRICE = 500;
+const FEW_SEATS = 5; // bu sayı ve altı: "Few seats left" etiketi
 
 export default function SeatSelection() {
   const { tripId } = useParams();
@@ -126,15 +28,16 @@ export default function SeatSelection() {
     identity_number: ''
   });
   const wsRef = useRef(null);
+  const openButtonRef = useRef(null);
+  const sheetRef = useRef(null);
   const { addToast } = useToast();
 
   const fetchSeats = async () => {
     try {
       const res = await api.get(`/seats/${tripId}`);
-      console.log("Seats API Response:", res.data);
       setSeats(res.data);
-    } catch (err) {
-       setError('Failed to load seats');
+    } catch {
+       setError('Failed to load seats. Refresh the page to try again.');
     } finally {
       setLoading(false);
     }
@@ -147,12 +50,11 @@ export default function SeatSelection() {
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
       if (data.type === 'seat_update') {
-        setSeats(prev => prev.map(s => s.seat_number === data.seat_number ? { 
-          ...s, 
+        setSeats(prev => prev.map(s => s.seat_number === data.seat_number ? {
+          ...s,
           is_reserved: true,
-          status: 'reserved', 
-          gender: data.gender,
-          first_name: data.first_name || s.first_name
+          status: 'reserved',
+          gender: data.gender
         } : s));
         setSelectedSeat(prev => (prev === data.seat_number ? null : prev));
       } else if (data.type === 'trip_reset') {
@@ -162,16 +64,45 @@ export default function SeatSelection() {
     return () => ws.close();
   }, [tripId]);
 
+  // Yolcu bilgisi paneli: açılınca ilk alana odaklan, Esc kapatır, Tab panelde kalır
+  useEffect(() => {
+    if (!showModal) return undefined;
+    const sheet = sheetRef.current;
+    const opener = openButtonRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    (sheet?.querySelector('input') || sheet?.querySelector('button'))?.focus();
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowModal(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !sheet) return;
+      const items = [...sheet.querySelectorAll('input, select, button:not([disabled])')];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      opener?.focus();
+    };
+  }, [showModal]);
+
   const handleSeatClick = (seat) => {
     if (seat.is_reserved) return;
     setError('');
-    
+
     const restriction = getGenderRestrictionError(seat.seat_number, passengerInfo.gender);
     if (restriction) {
-      addToast("This seat cannot be selected due to gender rules", 'error');
+      addToast('This seat cannot be selected due to gender rules', 'error');
       return;
     }
-    
+
     setSelectedSeat(seat.seat_number === selectedSeat ? null : seat.seat_number);
   };
 
@@ -207,217 +138,157 @@ export default function SeatSelection() {
       addToast('Please enter a valid 11-digit Turkish ID.', 'error');
       return;
     }
-    navigate('/payment', { 
-      state: { 
+    navigate('/payment', {
+      state: {
         tripId: parseInt(tripId),
         seatNumber: selectedSeat,
         passengerInfo: { ...passengerInfo, age: parseInt(passengerInfo.age) }
-      } 
+      }
     });
   };
 
+  const setGender = (gender) => {
+    setPassengerInfo({ ...passengerInfo, gender });
+    setSelectedSeat(null);
+  };
+
+  const inspected = hoveredSeat ? seats.find(s => s.seat_number === hoveredSeat) : null;
+  const freeCount = seats.filter(s => !s.is_reserved).length;
+
   if (loading && !showModal) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-        <div className="loader"></div>
-        <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>Configuring cabin layout...</p>
+      <div className="sf-page">
+        <div className="sf-loading" role="status">
+          <span className="sf-busy" aria-hidden="true" />
+          <span>Preparing the cabin layout</span>
+        </div>
       </div>
     );
   }
 
+  const field = (key) => ({
+    value: passengerInfo[key],
+    onChange: (e) => setPassengerInfo({ ...passengerInfo, [key]: e.target.value }),
+  });
+
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '2rem 1rem' }}>
-      <div style={{ display: 'flex', gap: '3rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        
-        {/* Left Side: Seat Map */}
-        <div className="glass-panel no-hover-lift" style={{ flex: '1.2', minWidth: '350px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-            <button 
-              onClick={() => navigate(-1)} 
-              className="btn btn-secondary" 
-              style={{ width: '40px', height: '40px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              ←
-            </button>
-            <h2 style={{ fontSize: '1.8rem', margin: 0 }}>Select your seat</h2>
-          </div>
+    <div className="sf-page">
+      <button type="button" className="sf-back" onClick={() => navigate(-1)}>
+        <span aria-hidden="true">←</span>
+        <span>Back to trips</span>
+      </button>
 
-          {/* Gender Selector for UX */}
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            gap: '1rem', 
-            marginBottom: '2rem',
-            padding: '0.8rem',
-            background: 'var(--bg-main)',
-            borderRadius: '20px',
-            border: '1.5px solid var(--surface-border)'
-          }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-muted)', marginRight: '0.5rem' }}>BOOKING AS:</span>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button 
-                onClick={() => {
-                  setPassengerInfo({...passengerInfo, gender: 'female'});
-                  setSelectedSeat(null);
-                }}
-                className={`btn ${passengerInfo.gender === 'female' ? 'btn-pill' : 'btn-secondary'}`}
-                style={{ padding: '0.5rem 1.5rem', fontSize: '0.85rem' }}
-              >
-                👩 Female
+      <div className="sf-split">
+        <section aria-labelledby="seat-title">
+          <header className="sf-page__head">
+            <p className="sf-eyebrow">Trip #{tripId}</p>
+            <h1 id="seat-title" className="sf-title">Select your<br /><em>seat.</em></h1>
+          </header>
+
+          <div className="sf-seats__for">
+            <span className="sf-label" id="gender-label">Booking as</span>
+            <div className="sf-toggle" role="group" aria-labelledby="gender-label">
+              <button type="button" aria-pressed={passengerInfo.gender === 'female'} onClick={() => setGender('female')}>
+                Female
               </button>
-              <button 
-                onClick={() => {
-                  setPassengerInfo({...passengerInfo, gender: 'male'});
-                  setSelectedSeat(null);
-                }}
-                className={`btn ${passengerInfo.gender === 'male' ? 'btn-pill' : 'btn-secondary'}`}
-                style={{ padding: '0.5rem 1.5rem', fontSize: '0.85rem' }}
-              >
-                👨 Male
+              <button type="button" aria-pressed={passengerInfo.gender === 'male'} onClick={() => setGender('male')}>
+                Male
               </button>
             </div>
           </div>
 
-          {error && <div style={{ color: 'var(--error)', marginBottom: '1.5rem', padding: '1rem', background: '#fff5f5', borderRadius: '12px', fontSize: '0.9rem', border: '1px solid rgba(255, 107, 107, 0.1)' }}>{error}</div>}
+          {error && <Alert className="sf-seats__error">{error}</Alert>}
 
-          {/* Legend */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginBottom: '3rem', padding: '1rem', background: 'var(--bg-main)', borderRadius: '16px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: '14px', height: '14px', borderRadius: '4px', background: 'var(--seat-empty)' }}></div> <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Empty</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: '14px', height: '14px', borderRadius: '4px', background: 'var(--primary)' }}></div> <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Selected</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: '14px', height: '14px', borderRadius: '4px', background: 'var(--seat-female)' }}></div> <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Female</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div style={{ width: '14px', height: '14px', borderRadius: '4px', background: 'var(--seat-male)' }}></div> <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Male</span>
-            </div>
-          </div>
+          <SeatLegend />
 
-          <div style={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: '1.5rem', 
-            maxWidth: '340px', 
-            margin: '0 auto', 
-            background: 'white', 
-            padding: '2.5rem 1.5rem', 
-            borderRadius: '40px 40px 20px 20px', 
-            boxShadow: 'inset 0 0 40px rgba(124, 108, 246, 0.05)',
-            border: '2px solid var(--surface-border)'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'flex-start', borderBottom: '2px dashed var(--surface-border)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <div style={{ width: '44px', height: '44px', background: 'var(--bg-main)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', border: '1.5px solid var(--surface-border)' }}>
-                  👨‍✈️
-                </div>
-                <span style={{ fontSize: '0.7rem', marginTop: '0.5rem', color: 'var(--text-muted)', fontWeight: 800, letterSpacing: '0.05em' }}>CAPTAIN</span>
-              </div>
+          {seats.length === 0 && !error ? (
+            <div className="sf-empty">
+              <h2 className="sf-empty__title">No seat data for this trip.</h2>
+              <p>Try another trip.</p>
             </div>
+          ) : (
+            <SeatGrid
+              seats={seats}
+              selectedSeat={selectedSeat}
+              isRestricted={(sn) => !!getGenderRestrictionError(sn, passengerInfo.gender)}
+              onSelect={handleSeatClick}
+              onInspect={(seat) => setHoveredSeat(seat ? seat.seat_number : null)}
+            />
+          )}
+        </section>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 2.5rem 1fr', gap: '14px', alignItems: 'center' }}>
-              {seats.map((seat) => (
-                <Seat 
-                  key={seat.seat_number}
-                  seat={seat}
-                  isSelected={selectedSeat === seat.seat_number}
-                  isHovered={hoveredSeat === seat.seat_number}
-                  isRestricted={!!getGenderRestrictionError(seat.seat_number, passengerInfo.gender)}
-                  onMouseEnter={() => setHoveredSeat(seat.seat_number)}
-                  onMouseLeave={() => setHoveredSeat(null)}
-                  onClick={handleSeatClick}
-                />
-              ))}
+        <aside className="sf-sticky sf-seats__summary" aria-labelledby="summary-title">
+          <h2 id="summary-title" className="sf-h2">Ticket summary</h2>
+          <dl className="sf-info">
+            <div className="sf-info__row"><dt>Trip</dt><dd>#{tripId}</dd></div>
+            <div className="sf-info__row"><dt>Passenger</dt><dd>{GENDER_LABEL[passengerInfo.gender]}</dd></div>
+            <div className="sf-info__row">
+              <dt>Seat</dt>
+              <dd aria-live="polite">{selectedSeat || '—'}</dd>
             </div>
-          </div>
-        </div>
-
-        {/* Right Side: Summary */}
-        <div style={{ flex: '0.7', minWidth: '300px', position: 'sticky', top: '7rem' }}>
-          <div className={`glass-panel ${selectedSeat ? 'selection-active' : ''}`} style={{ 
-            border: selectedSeat ? '2px solid var(--primary)' : '2px solid var(--surface-border)', 
-            background: selectedSeat ? 'rgba(124, 108, 246, 0.02)' : 'white',
-            animation: selectedSeat ? 'pulseSelection 2s infinite' : 'none'
-          }}>
-            <h3 style={{ marginBottom: '1.5rem', fontSize: '1.4rem' }}>Ticket Summary</h3>
-            {selectedSeat ? (
-              <div style={{ animation: 'slideRight 0.3s ease-out' }}>
-                <div style={{ padding: '1.5rem', background: 'white', borderRadius: '20px', border: '1px solid var(--surface-border)', marginBottom: '1.5rem', boxShadow: 'var(--shadow-md)' }}>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 800, letterSpacing: '0.1em' }}>RESERVED SEAT</div>
-                  <div style={{ fontSize: '3rem', fontWeight: 900, color: 'var(--primary)', margin: '0.5rem 0' }}>{selectedSeat}</div>
-                  <div style={{ height: '1px', background: 'var(--bg-main)', margin: '1rem 0' }}></div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Ticket Price</span>
-                    <span style={{ fontWeight: 800, fontSize: '1.3rem' }}>₺500.00</span>
-                  </div>
-                </div>
-                <button className="btn btn-pill" style={{ width: '100%', padding: '1.2rem', gap: '0.8rem' }} onClick={() => setShowModal(true)}>
-                  <span>Book This Seat</span>
-                  <span style={{ fontSize: '1.2rem' }}>➜</span>
-                </button>
-              </div>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '3rem 1rem', border: '2px dashed var(--surface-border)', borderRadius: '20px', opacity: 0.7 }}>
-                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🛋️</div>
-                <p style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem' }}>Choose your favorite seat on the map to continue</p>
+            <div className="sf-info__row">
+              <dt>Free seats</dt>
+              <dd className="sf-num">
+                {freeCount > 0 && freeCount <= FEW_SEATS && <span className="sf-tag sf-tag--pink">Few seats left</span>}
+                {freeCount} / {seats.length}
+              </dd>
+            </div>
+            <div className="sf-info__row"><dt>Price</dt><dd className="sf-num">{formatPrice(TICKET_PRICE)}</dd></div>
+            {inspected?.is_reserved && (
+              <div className="sf-info__row">
+                <dt>{inspected.seat_number}</dt>
+                <dd>Taken, {GENDER_LABEL[inspected.gender]?.toLowerCase()} passenger</dd>
               </div>
             )}
+          </dl>
+
+          <div className="sf-seats__next">
+            {selectedSeat ? (
+              <Button ref={openButtonRef} block onClick={() => setShowModal(true)}>
+                Book this seat
+              </Button>
+            ) : (
+              <p className="sf-note">Choose a free seat on the map to continue.</p>
+            )}
           </div>
-          <style>{`
-            @keyframes slideRight { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
-            @keyframes pulseSelection { 0% { box-shadow: 0 0 0 0 rgba(124, 108, 246, 0.1); } 70% { box-shadow: 0 0 0 10px rgba(124, 108, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(124, 108, 246, 0); } }
-          `}</style>
-        </div>
+        </aside>
       </div>
 
       {showModal && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '550px', padding: '2.5rem' }}>
-            <div className="modal-header">
-              <h2 style={{ fontSize: '1.8rem', marginBottom: '0.3rem' }}>Passenger info</h2>
-              <p style={{ color: 'var(--text-muted)' }}>Required details for seat <strong>{selectedSeat}</strong></p>
+        <>
+          <div className="sf-sheet-backdrop" onClick={() => setShowModal(false)} aria-hidden="true" />
+          <div ref={sheetRef} className="sf-sheet" role="dialog" aria-modal="true" aria-labelledby="passenger-title">
+            <div className="sf-sheet__head">
+              <div>
+                <p className="sf-eyebrow">Seat {selectedSeat}</p>
+                <h2 id="passenger-title" className="sf-title sf-sheet__title">
+                  Passenger<br /><em>details.</em>
+                </h2>
+              </div>
+              <button type="button" className="sf-icon-button" onClick={() => setShowModal(false)} aria-label="Close passenger details">
+                <CloseIcon />
+              </button>
             </div>
 
             <form onSubmit={handleNextStep}>
-              <div className="form-grid" style={{ marginBottom: '1.5rem' }}>
-                <div className="form-group">
-                  <label className="label">First Name</label>
-                  <input type="text" required className="input-field" value={passengerInfo.first_name} onChange={e => setPassengerInfo({...passengerInfo, first_name: e.target.value})} />
-                </div>
-                <div className="form-group">
-                  <label className="label">Last Name</label>
-                  <input type="text" required className="input-field" value={passengerInfo.last_name} onChange={e => setPassengerInfo({...passengerInfo, last_name: e.target.value})} />
-                </div>
-                <div className="form-group">
-                  <label className="label">Gender</label>
-                  <select className="input-field" value={passengerInfo.gender} onChange={e => setPassengerInfo({...passengerInfo, gender: e.target.value})}>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="label">Age</label>
-                  <input type="number" required className="input-field" value={passengerInfo.age} onChange={e => setPassengerInfo({...passengerInfo, age: e.target.value})} />
-                </div>
-                <div className="form-group full">
-                  <label className="label">Phone Number</label>
-                  <input type="tel" required className="input-field" value={passengerInfo.phone} onChange={e => setPassengerInfo({...passengerInfo, phone: e.target.value})} />
-                </div>
-                <div className="form-group full">
-                  <label className="label">Turkish ID (TC No)</label>
-                  <input type="text" required className="input-field" value={passengerInfo.identity_number} onChange={e => setPassengerInfo({...passengerInfo, identity_number: e.target.value})} />
-                </div>
+              <div className="sf-form-grid">
+                <Input id="p-first" label="First name" type="text" required autoComplete="given-name" {...field('first_name')} />
+                <Input id="p-last" label="Last name" type="text" required autoComplete="family-name" {...field('last_name')} />
+                <Select id="p-gender" label="Gender" {...field('gender')}>
+                  <option value="female">{GENDER_LABEL.female}</option>
+                  <option value="male">{GENDER_LABEL.male}</option>
+                </Select>
+                <Input id="p-age" label="Age" type="number" required inputMode="numeric" {...field('age')} />
+                <Input id="p-phone" className="is-full" label="Phone number" type="tel" required autoComplete="tel" placeholder="05XXXXXXXXX" {...field('phone')} />
+                <Input id="p-tc" className="is-full" label="Turkish ID (TC No)" type="text" required inputMode="numeric" maxLength={11} {...field('identity_number')} />
               </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setShowModal(false)}>Back</button>
-                <button type="submit" className="btn btn-pill" style={{ flex: 1 }}>Proceed to Payment</button>
+              <div className="sf-sheet__actions">
+                <Button variant="ghost" arrow={false} onClick={() => setShowModal(false)}>Back</Button>
+                <Button type="submit">Proceed to payment</Button>
               </div>
             </form>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

@@ -48,7 +48,7 @@ async def simulation_worker():
                     continue
                 
                 # 4. Get the admin user for simulation booking
-                result = await db.execute(select(User).where(User.email == "admin@admin.com"))
+                result = await db.execute(select(User).where(User.is_admin.is_(True)).order_by(User.id))
                 admin_user = result.scalars().first()
                 if not admin_user:
                     continue
@@ -94,13 +94,12 @@ async def simulation_worker():
                     "type": "seat_update",
                     "seat_number": valid_seat,
                     "status": "reserved",
-                    "user_id": admin_user.id,
                     "gender": gender,
-                    "first_name": new_booking.first_name
                 })
                 print(f"INFO: [Simulation] Booked seat {valid_seat} for trip {trip.id}")
                 
         except Exception as e:
             # Silently catch constraint errors (like race conditions in simulation)
+            # Hata metni yazılmaz: veritabanı hatası SQL parametrelerini (telefon, kimlik no) içerir
             if "UniqueConstraint" not in str(e):
-                print(f"ERROR: [Simulation Task] {e}")
+                print(f"ERROR: [Simulation Task] {type(e).__name__}")

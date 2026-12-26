@@ -32,18 +32,17 @@ class BookingBase(BaseModel):
 class BookingCreate(BookingBase):
     pass
 
-class BookingResponse(BookingBase):
+class BookingResponse(BaseModel):
+    # Bilet alındıktan sonra dönen cevap: kimlik no, telefon, yaş ve user_id geri gönderilmez
     id: int
-    user_id: int
-    trip_origin: Optional[str] = None
-    trip_destination: Optional[str] = None
-    trip_date: Optional[datetime] = None # Added for departure time
+    trip_id: int
+    seat_number: str
+    first_name: str
+    last_name: str
+    gender: str
 
     class Config:
         from_attributes = True
-
-class BookingAdminResponse(BookingResponse):
-    pass
 
 class AdminBookingExtendedResponse(BaseModel):
     id: int

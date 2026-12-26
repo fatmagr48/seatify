@@ -1,0 +1,324 @@
+/* Giriş, kayıt ve admin giriş: ortak yerleşim (components/AuthStage.jsx)
+   Masaüstü (>= 1024px): solda form (%38), sağda otobüs (%62); içerik en fazla 1200px ve ortada.
+   Mobil ve tablet: üstte otobüs, altında form.
+   Otobüs görseli 1800x1364 px (oran 0.7578); bu boyutun üstünde gösterilmez.
+
+   OTOBÜS BOYUTU: yalnızca aşağıdaki --bus-width değişkeni (masaüstü) ve
+   dosyanın sonundaki mobil bloktaki --bus-width (mobil ve tablet).
+   Gölge, su halkaları, parlama ve perspektif bu değere göre kendiliğinden ölçeklenir. */
+
+.sf-login {
+  --bus-width: clamp(420px, 40vw, 620px);
+  --bus-ratio: 0.7578;
+  display: grid;
+  /* form (360px) + boşluk + otobüs: grup bütünüyle ortada, iki yandaki boşluk eşit.
+     Çok geniş ekranda birbirinden uzaklaşmasınlar: içerik en fazla 1200px. */
+  grid-template-columns: minmax(0, 360px) var(--bus-width);
+  column-gap: clamp(4rem, 8vw, 10rem);
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  min-height: calc(100vh - var(--sf-header-h));
+  min-height: calc(100dvh - var(--sf-header-h));
+}
+/* Eğim ve su halkaları kaydırma çubuğu açmasın. Kırpma tam ekran genişliğinde (AuthStage.jsx):
+   halkalar 1200px'lik içerik kutusunun kenarında düz çizgiyle kesilmez. */
+.sf-login-clip {
+  overflow: clip;
+}
+
+/* ── Form sütunu ───────────────────────────────────────── */
+.sf-login__side {
+  position: relative;
+  z-index: 1; /* form ve yazılar su halkalarının önünde */
+  display: grid;
+  place-items: center start;
+  padding: 4rem 0;
+}
+.sf-login__brand {
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  font-size: var(--sf-fs-label);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.sf-login__form {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 360px;
+}
+.sf-login__head .sf-eyebrow {
+  margin-bottom: 0.5rem;
+}
+.sf-login__note {
+  margin-top: 0.5rem;
+}
+/* Alt bağlantılar: tek ince çizgi, satır aralarında çizgi yok */
+.sf-login__links {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sf-rule);
+  list-style: none;
+  font-size: var(--sf-fs-label);
+}
+.sf-login__links li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.sf-login__links span {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+/* ── Otobüs sütunu ─────────────────────────────────────── */
+.sf-login__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 4rem 0;
+}
+
+/* Köşe detayları */
+.sf-login__corner {
+  position: absolute;
+  margin: 0;
+  font-size: var(--sf-fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.sf-login__corner--bl { bottom: 1.25rem; left: 0; }
+.sf-login__corner--tr { top: 1.25rem; right: 0; }
+.sf-login__corner--br { bottom: 1.25rem; right: 0; white-space: pre; }
+.sf-login__plates {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+}
+.sf-login__plates b {
+  font-weight: 600;
+  color: var(--sf-ink);
+  margin-right: 0.2em;
+}
+
+/* ── Balon otobüs (components/LoginBus.jsx) ────────────── */
+.sf-bus {
+  position: relative;
+  width: var(--bus-width);
+  pointer-events: none;
+  user-select: none;
+}
+.sf-bus__float {
+  position: relative;
+  z-index: 1;
+  animation: sf-bus-float 6s ease-in-out infinite alternate;
+}
+.sf-bus__tilt {
+  position: relative;
+  /* perspective otobüs boyutuna bağlı: büyük otobüste 6 derece kenarları fazla şişirmez */
+  transform: perspective(calc(var(--bus-width) * 2.5)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.sf-bus__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Parlama: resimle aynı kutu (inset: 0) ve resimle aynı dosya (--bus-src, LoginBus.jsx
+   BUS_IMAGE'dan verir) ile maskeli: görselin dışına ve saydam alanlarına hiç düşmez. */
+.sf-bus__glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: var(--bus-src);
+  mask-image: var(--bus-src);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+/* küçük, yumuşak kenarlı, en fazla %20 opak ışık */
+.sf-bus__glare {
+  position: absolute;
+  left: var(--gx, 30%);
+  top: var(--gy, 30%);
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #FFFFFF;
+  opacity: 0.18;
+  filter: blur(calc(var(--bus-width) * 0.04));
+}
+
+/* ── Su: adanın altından yayılan halkalar ──────────────────
+   Ölçüler görselden: ada tabanı yatayda %46.5 merkezli, genişliği görselin %92.8'i,
+   yassı elips (yükseklik = genişlik x 0.37). Halkalar aynı oranda, aynı merkezde
+   (su seviyesi: görsel yüksekliğinin %92'si). Bir tur 12s = süzülmenin bir gidiş-dönüşü
+   (6s alternate); üç halka 4s arayla doğar. */
+.sf-bus {
+  --water-ring: #BCE4E9;   /* açık turkuaz (kaide #83C0C7'nin açığı) */
+  --water-ring-2: #C9EBDB; /* açık nane (alt gövde #B2DAC9'un açığı) */
+  --water-glint: #F4ECC3;  /* çok az açık sarı: güneşin yansıması */
+  --water-shadow: rgba(101, 171, 178, 0.3); /* turkuaz gölge (kaide gölgesi #65ABB2) */
+}
+.sf-bus__water {
+  position: absolute;
+  left: 46.5%;
+  top: 92%;
+  width: 210%;
+  aspect-ratio: 1 / 0.37;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* elips biçimli yumuşak sönüş: kenarda tamamen zemin rengi, görünen sınır yok */
+  -webkit-mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.35) 58%, transparent 90%);
+  mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.35) 58%, transparent 90%);
+}
+.sf-bus__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44.2%; /* 92.8 / 210: ada tabanı kadar */
+  aspect-ratio: 1 / 0.37;
+  translate: -50% -50%;
+  border: 2px solid var(--water-ring);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sf-ring 12s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+.sf-bus__ring:nth-child(2) {
+  border-color: var(--water-ring-2);
+  animation-delay: -4s;
+}
+.sf-bus__ring:nth-child(3) {
+  animation-delay: -8s;
+}
+@keyframes sf-ring {
+  0% { transform: scale(0.92); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: scale(2); opacity: 0; }
+}
+/* Güneşin suya düşen yansıması (güneş görselin %84.7'sinde) */
+.sf-bus__glint {
+  position: absolute;
+  left: 82%;
+  top: 95%;
+  width: 15%;
+  aspect-ratio: 1 / 0.25;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--water-glint);
+  opacity: 0.6;
+  filter: blur(calc(var(--bus-width) * 0.012));
+}
+/* Adanın altındaki gölge: turkuaz, taban merkezine hizalı; ada yükselince küçülür ve açılır */
+.sf-bus__shadow {
+  position: absolute;
+  left: 46.5%;
+  top: 92%;
+  width: 78%;
+  aspect-ratio: 1 / 0.22;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--water-shadow);
+  filter: blur(calc(var(--bus-width) * 0.025));
+  animation: sf-bus-shadow 6s ease-in-out infinite alternate;
+}
+@keyframes sf-bus-float {
+  from { transform: translateY(0.4%); }
+  to { transform: translateY(-1.2%); }
+}
+@keyframes sf-bus-shadow {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(0.8); opacity: 0.55; }
+}
+/* Sekme gizliyken dur */
+.sf-bus[data-paused='true'] .sf-bus__float,
+.sf-bus[data-paused='true'] .sf-bus__shadow,
+.sf-bus[data-paused='true'] .sf-bus__ring {
+  animation-play-state: paused;
+}
+/* Hareket kapalı (mobil, dokunmatik, hareketi azalt): sabit otobüs, parlama yok */
+.sf-bus[data-motion='off'] .sf-bus__float,
+.sf-bus[data-motion='off'] .sf-bus__shadow {
+  animation: none;
+}
+.sf-bus[data-motion='off'] .sf-bus__tilt {
+  transform: none;
+}
+.sf-bus[data-motion='off'] .sf-bus__glass {
+  display: none;
+}
+
+/* ── Mobil ve tablet (< 1024px): üstte otobüs, altında form ── */
+@media (max-width: 1023.98px) {
+  .sf-login {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    align-content: start;
+  }
+  .sf-login__visual {
+    order: -1;
+    padding: 3rem var(--sf-gutter) 0.5rem;
+  }
+  .sf-login {
+    /* mobil ve tablet: ekranın %60'ı, en fazla 280px */
+    --bus-width: min(60vw, 280px);
+  }
+  .sf-login__side {
+    place-items: start center;
+    padding: 1rem var(--sf-gutter) 2.5rem;
+  }
+  .sf-login__brand,
+  .sf-login__corner--bl,
+  .sf-login__corner--br {
+    display: none;
+  }
+  .sf-login__corner--tr {
+    top: 1rem;
+    right: var(--sf-gutter);
+  }
+}
+@media (max-width: 1023.98px) {
+  /* form otobüsün hemen altında: halkalar yazılara varmadan söner */
+  .sf-bus__water {
+    -webkit-mask-image: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.25) 42%, transparent 70%);
+    mask-image: radial-gradient(closest-side, #000 14%, rgba(0, 0, 0, 0.25) 42%, transparent 70%);
+  }
+}
+@media (max-width: 759.98px) {
+  .sf-login__visual {
+    padding-top: 1rem;
+  }
+  .sf-login__plates {
+    display: none;
+  }
+}
+/* Kısa telefon ekranı: açıklama cümlesi gizlenir ki buton kaydırmadan görünsün */
+@media (max-width: 759.98px) and (max-height: 740px) {
+  .sf-login__note {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-bus__float,
+  .sf-bus__shadow,
+  .sf-bus__ring {
+    animation: none;
+  }
+  /* halkalar sabit: iki durgun halka */
+  .sf-bus__ring:nth-child(1) { transform: scale(1.15); opacity: 0.8; }
+  .sf-bus__ring:nth-child(2) { transform: scale(1.5); opacity: 0.5; }
+}

@@ -1,6 +1,7 @@
 import asyncio
 import os
 import random
+import secrets
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.database import Base, DATABASE_URL, wait_for_db
 from app.models.user import User
@@ -41,10 +42,25 @@ async def seed_data():
         
     async with AsyncSessionLocal() as db:
         print("Seeding users and trips...")
-        admin_user = User(email="admin@admin.com", password_hash=get_password_hash("admin"), is_admin=True)
-        db.add(admin_user)
+        # Admin bilgileri koda yazılmaz: ADMIN_EMAIL / ADMIN_PASSWORD (.env)
+        admin_email = os.getenv("ADMIN_EMAIL", "").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "")
+        admin_user = None
+        if admin_email and admin_password:
+            admin_user = User(email=admin_email, password_hash=get_password_hash(admin_password), is_admin=True)
+            db.add(admin_user)
+            await db.commit()
+            await db.refresh(admin_user)
+        else:
+            print("WARNING: .env'de ADMIN_EMAIL / ADMIN_PASSWORD boş: admin oluşturulmadı (varsayılan şifreyle hesap açılmaz).")
+
+        # Örnek biletlerin sahibi: uydurma bir example.com hesabı. Şifresi her çalıştırmada rastgele
+        # üretilir ve hiçbir yere yazılmaz; bu hesapla giriş yapılması amaçlanmaz.
+        sample_owner = User(email=f"ornek-yolcu-{secrets.token_hex(4)}@example.com",
+                            password_hash=get_password_hash(secrets.token_urlsafe(24)), is_admin=False)
+        db.add(sample_owner)
         await db.commit()
-        await db.refresh(admin_user)
+        await db.refresh(sample_owner)
 
         today = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
         trip_data = [
@@ -91,7 +107,7 @@ async def seed_data():
                 last_name = random.choice(LAST_NAMES)
                 
                 booking = Booking(
-                    user_id=admin_user.id,
+                    user_id=sample_owner.id,
                     trip_id=trip.id,
                     seat_number=sn,
                     first_name=first_name,

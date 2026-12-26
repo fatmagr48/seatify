@@ -28,20 +28,22 @@ class MessagingProducer:
             await self.redis.publish(RELIABLE_TOPIC, message)
             print(f"INFO:  Messaging Producer (Redis) published: {event_data['event']}")
         except Exception as e:
-            print(f"ERROR: Messaging Producer failed: {e}")
+            print(f"ERROR: Messaging Producer failed ({type(e).__name__})")
 
 class MessagingConsumer:
     def __init__(self, websocket_manager):
         self.redis = None
         self.manager = websocket_manager
         self.pubsub = None
+        self.task = None
 
     async def start(self):
         self.redis = await redis.from_url(REDIS_URL, decode_responses=True)
         self.pubsub = self.redis.pubsub()
         await self.pubsub.subscribe(RELIABLE_TOPIC)
         print(f"INFO:  Messaging Consumer (Redis) subscribed to {RELIABLE_TOPIC}")
-        asyncio.create_task(self.consume())
+        # Referansı saklanır: saklanmazsa görev çöp toplayıcıyla silinir ve admin akışı durur
+        self.task = asyncio.create_task(self.consume())
 
     async def consume(self):
         try:
@@ -51,7 +53,8 @@ class MessagingConsumer:
                     
                     # Log event logic (same as before)
                     log_text = f"{event['name']} booked seat {event['seat']}"
-                    print(f"INFO:  Messaging Consumer (Redis) received: {log_text}")
+                    # Yolcu adı loga yazılmaz (yalnızca admin WebSocket'ine gider)
+                    print(f"INFO:  Messaging Consumer (Redis) received: {event['event']} seat {event['seat']}")
                     
                     # Push to Admin WebSocket through the manager
                     await self.manager.broadcast_admin_log({
@@ -62,7 +65,7 @@ class MessagingConsumer:
                         "timestamp": event.get("time")
                     })
         except Exception as e:
-            print(f"ERROR: Messaging Consumer loop error: {e}")
+            print(f"ERROR: Messaging Consumer loop error ({type(e).__name__})")
         finally:
             if self.pubsub:
                 await self.pubsub.unsubscribe(RELIABLE_TOPIC)

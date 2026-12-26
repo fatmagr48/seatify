@@ -32,9 +32,7 @@ async def get_seats(trip_id: int, db: AsyncSession = Depends(get_db)):
                     is_reserved=True,
                     status="reserved",
                     trip_id=trip_id,
-                    user_id=booking.user_id,
                     gender=booking.gender,
-                    first_name=booking.first_name
                 )
             )
         else:

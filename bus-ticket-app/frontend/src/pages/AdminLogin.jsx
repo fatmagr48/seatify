@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { toMessage } from '../utils/messages';
+import { Alert, Button, Input, TextLink } from '../components/ui';
+import AuthStage from '../components/AuthStage';
+import '../styles/pages/auth.css';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -20,43 +24,54 @@ export default function AdminLogin() {
       localStorage.setItem('is_admin', 'true');
       navigate('/admin');
     } catch (err) {
-      setError(err.response?.data?.detail || 'Login failed');
+      setError(toMessage(err.response?.data?.detail, 'Login failed'));
     }
   };
 
+  const hasError = Boolean(error);
+  const errorProps = {
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': hasError ? 'admin-login-error' : undefined,
+  };
+
   return (
-    <div style={{ maxWidth: '450px', margin: '4rem auto' }} className="glass-panel">
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <img 
-          src="/logo.png" 
-          alt="Seatify Logo" 
-          style={{ height: '50px', width: 'auto', marginBottom: '1rem', filter: 'grayscale(1) brightness(0.2)' }} 
-        />
-        <h2 style={{ marginBottom: '0.3rem' }}>Admin Portal</h2>
-        <p style={{ color: 'var(--text-muted)' }}>Sign in to manage the Seatify network</p>
-      </div>
-      
-      {error && <div style={{ color: '#ef4444', marginBottom: '1rem', textAlign: 'center', padding: '0.5rem', background: '#fef2f2', borderRadius: '8px' }}>{error}</div>}
-      
-      <form onSubmit={handleLogin}>
-        <input
-          className="input-field"
+    <AuthStage
+      titleId="admin-login-title"
+      eyebrow="Admin"
+      title="Admin portal."
+      note="Sign in to manage the Seatify network: bookings, manual reservations and the live event feed."
+    >
+      {hasError && <Alert id="admin-login-error">{error}</Alert>}
+
+      <form className="sf-form" onSubmit={handleLogin}>
+        <Input
+          id="admin-email"
+          label="Admin email"
           type="email"
-          placeholder="Admin Email"
+          autoComplete="username"
+          inputMode="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+          {...errorProps}
         />
-        <input
-          className="input-field"
+        <Input
+          id="admin-password"
+          label="Password"
           type="password"
-          placeholder="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          {...errorProps}
         />
-        <button type="submit" className="btn btn-pill" style={{ width: '100%', marginTop: '1rem', background: '#222', color: 'white', boxShadow: 'none' }}>Authenticate</button>
+
+        <Button type="submit" block>Sign in as admin</Button>
       </form>
-    </div>
+
+      <ul className="sf-login__links">
+        <li><span>Passenger</span><TextLink to="/login">Passenger sign in</TextLink></li>
+      </ul>
+    </AuthStage>
   );
 }

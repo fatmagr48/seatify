@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { toMessage } from '../utils/messages';
+import { Alert, Button, Input, TextLink } from '../components/ui';
+import AuthStage from '../components/AuthStage';
+import '../styles/pages/auth.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -8,7 +12,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -19,75 +22,55 @@ export default function Login() {
       localStorage.setItem('is_admin', res.data.is_admin ? 'true' : 'false');
       navigate(res.data.is_admin ? '/admin' : '/trips');
     } catch (err) {
-      console.error('Login error details:', err.response?.data || err);
-      setError(err.response?.data?.detail || 'Login failed. Please check your credentials.');
+      setError(toMessage(err.response?.data?.detail, 'Login failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }
   };
 
+  const hasError = Boolean(error);
+  const errorProps = {
+    'aria-invalid': hasError || undefined,
+    'aria-describedby': hasError ? 'login-error' : undefined,
+  };
+
   return (
-    <div style={{ maxWidth: '440px', margin: '4rem auto' }}>
-      <div className="glass-panel">
-        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img 
-            src="/logo.png" 
-            alt="Seatify Logo" 
-            style={{ height: '60px', width: 'auto', marginBottom: '1rem' }} 
-          />
-          <h2 style={{ color: 'var(--primary)', marginBottom: '0.3rem' }}>Welcome Back</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Sign in to your Seatify account</p>
-        </div>
+    <AuthStage titleId="login-title" eyebrow="Passenger account" title="Welcome back.">
+      {hasError && <Alert id="login-error">{error}</Alert>}
 
-        {error && (
-          <div style={{
-            color: '#be123c',
-            background: '#fff1f2',
-            border: '1px solid #fecdd3',
-            borderRadius: '8px',
-            padding: '0.7rem 1rem',
-            marginBottom: '1.2rem',
-            fontSize: '0.9rem',
-            textAlign: 'center',
-          }}>
-            {error}
-          </div>
-        )}
+      <form className="sf-form" onSubmit={handleLogin} aria-busy={loading} aria-label="Sign in form">
+        <Input
+          id="login-email"
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          {...errorProps}
+        />
+        <Input
+          id="login-password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          {...errorProps}
+        />
 
-        <form onSubmit={handleLogin}>
-          <input
-            className="input-field"
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            className="input-field"
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button
-            type="submit"
-            className="btn btn-pill"
-            style={{ width: '100%', marginTop: '0.5rem', opacity: loading ? 0.7 : 1 }}
-            disabled={loading}
-          >
-            {loading ? 'Signing in…' : 'Sign In'}
-          </button>
-        </form>
+        <Button type="submit" block disabled={loading} busy={loading}>
+          {loading ? 'Signing in' : 'Sign in'}
+        </Button>
+      </form>
 
-        <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Don&apos;t have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>
-            Register
-          </Link>
-        </p>
-      </div>
-    </div>
+      <ul className="sf-login__links">
+        <li><span>No account yet</span><TextLink to="/register">Create an account</TextLink></li>
+        <li><span>Admin</span><TextLink to="/admin-login">Admin sign in</TextLink></li>
+      </ul>
+    </AuthStage>
   );
 }
